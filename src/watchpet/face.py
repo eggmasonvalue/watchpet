@@ -70,7 +70,7 @@ class StyleBuild:
 
 # Playback. Every animation frame redraws the whole face, so calm clips play a short burst each time they
 # appear and then hold still; celebrations loop for as long as they last; the reaction plays once per tap.
-BURST = dict(play="ON_VISIBLE", repeat="FALSE", loopCount=3, afterPlaying="FIRST_FRAME")
+BURST = dict(play="ON_VISIBLE", repeat="FALSE", loopCount=2, afterPlaying="FIRST_FRAME")
 LOOP = dict(play="ON_VISIBLE", repeat="TRUE")
 TAP = dict(play="TAP", repeat="FALSE", beforePlaying="HIDE", afterPlaying="HIDE")
 

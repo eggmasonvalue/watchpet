@@ -173,13 +173,13 @@ animates, not what is drawn. With nothing animating it was about 50 ms/s.
 
 Decision:
 
-- Idle, exercise and asleep clips play 3 loops (about 6 s) each time they appear, then hold their
+- Idle, exercise and asleep clips play 2 loops (about 4 s) each time they appear, then hold their
   first frame. Celebrations still loop while they last, and the tap reaction plays once per tap.
 - Time of day comes from `[HOUR_0_23]` and `[MINUTE]` (`mood.MINUTES`), never a per-second source.
   `[SECONDS_IN_DAY]` re-evaluated the face every second and doubled the cost of a still face.
 
-Measured with `tools/glance.py`: a still face uses about 23 ms/s. A 10 s glance costs about 2.1 s of
-CPU instead of about 3.1 s.
+Measured with `tools/glance.py`: a still face uses about 23 ms/s. A 10 s glance costs about 1.8 s of
+CPU instead of about 3.0 s.
 
 Tradeoff:
 
