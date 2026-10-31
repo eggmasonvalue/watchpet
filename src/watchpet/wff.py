@@ -38,17 +38,20 @@ def group(name: str, *kids: ET.Element | None, box=(0, 0, W, W), **attrs) -> ET.
     return el("Group", *kids, name=name, x=x, y=y, width=w, height=h, **attrs)
 
 
-def compute(name: str, expr: str) -> ET.Element:
-    """An invisible node whose width carries ``expr``; readable anywhere as [REFERENCE.name]."""
+def compute(name: str, expr: str, source: str = "width") -> ET.Element:
+    """An invisible node whose ``source`` ("width" for numbers, "tintColor" for colours) carries ``expr``;
+    readable anywhere as [REFERENCE.name]."""
+    default = "#ffffffff" if source == "tintColor" else "-1"
     return el(
         "PartDraw",
-        transform("width", expr),
-        el("Reference", name=name, source="width", defaultValue="-1"),
+        transform(source, expr),
+        el("Reference", name=name, source=source, defaultValue=default),
         el("Rectangle", el("Fill", color="#00000000"), x=0, y=0, width=1, height=1),
         x=0,
         y=0,
         width=1,
         height=1,
+        tintColor="#ffffffff",
     )
 
 

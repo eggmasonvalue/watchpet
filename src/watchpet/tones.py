@@ -3,18 +3,21 @@
 Each day the pet takes one palette colour (``today``). Everything around it is drawn in tones of that
 same hue, derived in OKLCH so lightness reads the same whatever the hue:
 
-    fill   need bar and need number        ink       clock
-    owe    the stretch you're behind by     text      utility values
-    track  empty bar                        tertiary  utility icons; goal reached, second lap, sparkles
-    muted  goal not yet reached
+    skin   the pet's body (today's colour)  ink       clock
+    fill   need bar and need number        text      utility values
+    owe    the stretch you're behind by     tertiary  utility icons; goal reached, second lap, sparkles
+    track  empty bar                        muted     goal not yet reached
 
-``tertiary`` is Material 3's: the hue turned 60°.
+``tertiary`` is Material 3's: the hue turned 60°. Each tone is computed once on the watch, by ``references``,
+and read everywhere else as ``tone(pet, name)``.
 """
 
 import math
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, fields
 
 from .canvas import RGB, hx
+from .wff import compute
 
 
 def _lin(c: float) -> float:
@@ -58,6 +61,7 @@ def from_oklch(lum: float, chroma: float, hue: float) -> RGB:
 
 @dataclass(frozen=True)
 class Tones:
+    skin: RGB
     fill: RGB
     owe: RGB
     track: RGB
@@ -73,6 +77,7 @@ class Tones:
         fill = from_oklch(max(lum, 0.8), chroma, hue)
         track = from_oklch(0.27, chroma * 0.5, hue)
         return cls(
+            skin=hx(tint),
             fill=fill,
             owe=tuple(round((a + b) / 2) for a, b in zip(track, fill, strict=True)),  # type: ignore[arg-type]
             track=track,
@@ -98,6 +103,15 @@ def pick(colors: list[RGB]) -> str:
     return f"colorRgb({chan[0]}, {chan[1]}, {chan[2]})"
 
 
-def tone(palette: list[str], name: str) -> str:
-    """Today's ``name`` tone for a pet palette, as a WFF colour expression."""
-    return pick([getattr(Tones.of(c), name) for c in palette])
+def references(pets: dict[str, list[str]]) -> list[ET.Element]:
+    """Hidden nodes that compute every pet's tones for today, once."""
+    return [
+        compute(f"{pet}_{name}", pick([getattr(Tones.of(c), name) for c in palette]), source="tintColor")
+        for pet, palette in pets.items()
+        for name in TONES
+    ]
+
+
+def tone(pet: str, name: str) -> str:
+    """Today's ``name`` tone for ``pet``, as a WFF colour expression."""
+    return f"[REFERENCE.{pet}_{name}]"

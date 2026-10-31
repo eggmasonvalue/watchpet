@@ -148,9 +148,18 @@ def tinted(name: str, color: str, *kids: ET.Element | None, alpha: str | None = 
 OUTLINE = [(dx, dy) for dx in (-2, 0, 2) for dy in (-2, 0, 2) if dx or dy]  # one 2-px unit, all around
 
 
+def silhouette(e: ET.Element) -> ET.Element:
+    """A copy of ``e`` for drawing in one flat colour: image filters can't change it, so they're dropped."""
+    e = deepcopy(e)
+    for parent in e.iter():
+        for f in parent.findall("ImageFilters"):
+            parent.remove(f)
+    return e
+
+
 def outlined(name: str, color: str, *kids: ET.Element, alpha: str | None = None) -> ET.Element:
     """Pixel text the way games draw HUDs: a black outline, one unit wide, so it reads over the pet."""
-    ring = [group(f"{name}_o{i}", *deepcopy(kids), box=(dx, dy, W, W)) for i, (dx, dy) in enumerate(OUTLINE)]
+    ring = [group(f"{name}_o{i}", *map(silhouette, kids), box=(dx, dy, W, W)) for i, (dx, dy) in enumerate(OUTLINE)]
     show = [transform("alpha", f"({alpha}) * 255")] if alpha else []
     outline = group(f"{name}_outline", *ring, tintColor="#ff000000")
     return group(name, *show, outline, tinted(f"{name}_ink", color, *kids))
@@ -222,7 +231,7 @@ class Need:
         return cls(v, g, p, e, has, f"({has} && {p} >= 1)")
 
 
-def need_vector(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[str], key: str) -> ET.Element:
+def need_vector(cfg: Config, m: Metric, lane: tuple[float, float], pet: str, key: str) -> ET.Element:
     n = Need.of(cfg, m)
     a, b = lane
     ico = glyph(icon_name(m))
@@ -234,7 +243,7 @@ def need_vector(cfg: Config, m: Metric, lane: tuple[float, float], palette: list
     def along(f: str) -> str:
         return f"({b0} + ({b1} - {b0}) * clamp({f}, 0, 1))"
 
-    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "tertiary", "muted")}
+    t = {k: tone(pet, k) for k in ("fill", "owe", "track", "tertiary", "muted")}
     parts = [tinted(f"{key}_track", t["track"], arc(b0, b1))]
     if n.e:
         owe = f"({n.has} && {n.p} < {n.e})"
@@ -289,10 +298,21 @@ def _sprite(name: str, pixels: set[tuple[int, int]], shade: dict[tuple[int, int]
     return Sprite(name, big, (x0 * GRID, y0 * GRID, big.width, big.height))
 
 
+@dataclass(frozen=True)
+class Bar:
+    """A segmented ring on the 4-px grid. Cells have a bright outer row and a shaded inner row."""
+
+    track: Sprite  # all cells as one sprite: the empty bar
+    cells: list[Sprite]
+    cores: list[Sprite]  # the cells' middle rows: the second-lap highlight
+
+    @property
+    def sprites(self) -> list[Sprite]:
+        return [self.track, *self.cells, *self.cores]
+
+
 @cache
-def pixel_bar(key: str, a0: float, a1: float, n: int) -> tuple[list[Sprite], list[Sprite]]:
-    """(cells, cores): a segmented ring on the 4-px grid. Cells have a bright outer row and a shaded
-    inner row; cores are their middle rows (the second-lap highlight)."""
+def pixel_bar(key: str, a0: float, a1: float, n: int) -> Bar:
     N = W // GRID
     r0, r1 = (R - BAR / 2) / GRID, (R + BAR / 2) / GRID
     seg = (a1 - a0) / n
@@ -315,7 +335,8 @@ def pixel_bar(key: str, a0: float, a1: float, n: int) -> tuple[list[Sprite], lis
             elif rr < r1 - 1:
                 shade[x, y] = 228
                 cores[k].add((x, y))
-    return (
+    return Bar(
+        _sprite(f"{key}_track", set().union(*cells), shade),
         [_sprite(f"{key}_cell{k}", c, shade) for k, c in enumerate(cells)],
         [_sprite(f"{key}_core{k}", c) for k, c in enumerate(cores)],
     )
@@ -335,12 +356,12 @@ def cell_count(a: float, b: float) -> int:
     return max(4, round(CELLS * (b - a) / (PIXEL_NEED_ARC[1] - PIXEL_NEED_ARC[0])))
 
 
-def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[str], key: str) -> ET.Element:
+def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], pet: str, key: str) -> ET.Element:
     n = Need.of(cfg, m)
     a, b = lane
     count = cell_count(a, b)
-    cells, cores = pixel_bar(f"px_{m.name}", a, b, count)
-    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "tertiary", "muted")}
+    bar = pixel_bar(f"px_{m.name}", a, b, count)
+    t = {k: tone(pet, k) for k in ("fill", "owe", "track", "tertiary", "muted")}
 
     def lit(f: str, k: int) -> str:
         return f"({n.has} && ({f}) * {count} >= {k + 0.5})"
@@ -350,16 +371,16 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
                 enumerate(sprites)]  # fmt: skip
         return tinted(f"{key}_{name}", color, *imgs)
 
-    parts = [layer("track", cells, t["track"])]
+    parts = [layer("track", [bar.track], t["track"])]
     if n.e:
-        parts.append(layer("owe", cells, t["owe"], lambda k: lit(n.e, k)))
+        parts.append(layer("owe", bar.cells, t["owe"], lambda k: lit(n.e, k)))
     parts += [
-        layer("fill", cells, t["fill"], lambda k: lit(n.p, k)),
-        layer("lap", cores, t["tertiary"], lambda k: lit(f"{n.p} - 1", k)),
+        layer("fill", bar.cells, t["fill"], lambda k: lit(n.p, k)),
+        layer("lap", bar.cores, t["tertiary"], lambda k: lit(f"{n.p} - 1", k)),
     ]
     if n.e:  # behind, the owe cells show pace; ahead, the cell at pace dims
         ahead, at_pace = f"({n.p} > {n.e} && {n.p} < 1)", f"floor(clamp({n.e}, 0, 0.999) * {count})"
-        parts.append(layer("notch", cells, t["owe"], lambda k: f"({lit(n.p, k)} && {ahead} && {at_pace} == {k})"))
+        parts.append(layer("notch", bar.cells, t["owe"], lambda k: f"({lit(n.p, k)} && {ahead} && {at_pace} == {k})"))
     plus = []
     for i, f in enumerate((0.12, 0.37, 0.63, 0.88)):
         x, y = at(a + (b - a) * f, R + (-16 if i % 2 == 0 else 14))
@@ -390,11 +411,11 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
     return group(key, *parts)
 
 
-def needs(cfg: Config, style: str, palette: list[str], prefix: str) -> list[ET.Element]:
+def needs(cfg: Config, style: str, pet: str, prefix: str) -> list[ET.Element]:
     draw = need_pixel if style == "pixel" else need_vector
     arc_ = PIXEL_NEED_ARC if style == "pixel" else NEED_ARC
     return [
-        draw(cfg, m, ln, palette, f"{prefix}_need_{m.name}")
+        draw(cfg, m, ln, pet, f"{prefix}_need_{m.name}")
         for m, ln in zip(cfg.metrics, lanes(len(cfg.metrics), arc_), strict=True)
     ]
 
@@ -402,14 +423,14 @@ def needs(cfg: Config, style: str, palette: list[str], prefix: str) -> list[ET.E
 # --- clock ------------------------------------------------------------------------------------------
 
 
-def clock(style: str, palette: list[str], prefix: str) -> ET.Element:
+def clock(style: str, pet: str, prefix: str) -> ET.Element:
     size, family, box = (
         (PX_CLOCK, "pixel", (88, 384, 280, 32)) if style == "pixel" else (CLOCK, "fredoka", (98, 373, 260, 56))
     )
     x, y, w, h = box
     tt = el("TimeText", font(size=size, family=family), format="hh:mm", hourFormat="SYNC_TO_DEVICE", align="CENTER",
             x=0, y=0, width=w, height=h)  # fmt: skip
-    return tinted(f"{prefix}_clock", tone(palette, "ink"), el("DigitalClock", tt, x=x, y=y, width=w, height=h))
+    return tinted(f"{prefix}_clock", tone(pet, "ink"), el("DigitalClock", tt, x=x, y=y, width=w, height=h))
 
 
 # --- utility complications ----------------------------------------------------------------------------
@@ -506,18 +527,18 @@ def _utility_pixel(s: Slot, kind: str, t: dict[str, str], origin: tuple[int, int
     return out
 
 
-def utility(i: int, s: Slot, pets: dict[str, list[str]], styles: list[str]) -> ET.Element:
+def utility(i: int, s: Slot, pets: list[str], styles: list[str]) -> ET.Element:
     """A user complication slot. Its look follows the pet (tones) and style (layout)."""
     sx, sy, sw, sh = slot_box(s)
 
     def content(kind: str) -> ET.Element:
-        def styled(palette: list[str]) -> ET.Element:
-            t = {k: tone(palette, k) for k in ("text", "tertiary")}
+        def styled(pet: str) -> ET.Element:
+            t = {k: tone(pet, k) for k in ("text", "tertiary")}
             draw = {"vector": _utility_vector, "pixel": _utility_pixel}
             return listing("style", {st: group(f"{s.name}_{st}", *draw[st](s, kind, t, (sx, sy)), box=(0, 0, sw, sh))
                                      for st in styles})  # fmt: skip
 
-        body = listing("pet", {p: group(f"{s.name}_{p}", styled(pal), box=(0, 0, sw, sh)) for p, pal in pets.items()})
+        body = listing("pet", {p: group(f"{s.name}_{p}", styled(p), box=(0, 0, sw, sh)) for p in pets})
         return el("Complication", group(f"{s.name}_{kind.lower()}", body, box=(0, 0, sw, sh)), type=kind)
 
     return el(
@@ -567,6 +588,5 @@ def assets(cfg: Config) -> dict[str, Image.Image]:
     out = {"rim_sparkle": sparkle(), "px_sparkle": pixel_sparkle()}
     out |= {f"px_icon_{name}": pixel_icon(name) for name in PIXEL_ICONS}
     for m, (a, b) in zip(cfg.metrics, lanes(len(cfg.metrics), PIXEL_NEED_ARC), strict=True):
-        for sprites in pixel_bar(f"px_{m.name}", a, b, cell_count(a, b)):
-            out |= {s.name: s.image for s in sprites}
+        out |= {s.name: s.image for s in pixel_bar(f"px_{m.name}", a, b, cell_count(a, b)).sprites}
     return out

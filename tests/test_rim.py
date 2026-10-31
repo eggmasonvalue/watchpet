@@ -47,7 +47,7 @@ def test_need_lanes_share_the_top_arc():
 def need_state(value, goal, hour):
     m = replace(CFG.metrics[0], source="native:steps", mode="pace", curve="day")
     n = rim.Need.of(CFG, m)
-    env = {"STEP_COUNT": value, "STEP_GOAL": goal, "SECONDS_IN_DAY": hour * 3600}
+    env = mood.clock(hour) | {"STEP_COUNT": value, "STEP_GOAL": goal}
     return {k: mood.evaluate(getattr(n, k), env) for k in ("p", "e", "done", "has")}
 
 

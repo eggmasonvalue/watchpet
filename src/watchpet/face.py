@@ -3,6 +3,7 @@
 Scene, back to front:
   hidden data slots  -> publish metric values as [REFERENCE.<metric>_v/_g]
   energy node        -> publishes [REFERENCE.energy]
+  tone nodes         -> publish each pet's colours for today as [REFERENCE.<pet>_<tone>] (see tones.py)
   pet                -> ListConfiguration pet > style: the pet (Condition picks the clip; TAP plays react),
                         its need lanes across the top and the clock at the bottom (see rim.py)
   utility slots      -> six user complications hugging the rim
@@ -12,10 +13,9 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from . import mood, rim
-from .canvas import hx
 from .config import Config
 from .render import Rendered, Strip
-from .tones import pick, today
+from .tones import references, today, tone
 from .wff import W, ambient_hidden, compute, condition, el, group, listing, transform
 
 # --- data ---------------------------------------------------------------------------------------
@@ -59,11 +59,6 @@ def data_slots(cfg: Config) -> list[ET.Element]:
 # --- pet ----------------------------------------------------------------------------------------
 
 
-def tint(palette: list[str]) -> str:
-    """Today's tint."""
-    return pick([hx(c) for c in palette])
-
-
 @dataclass(frozen=True)
 class StyleBuild:
     """Rendered assets for one pet in one style."""
@@ -73,18 +68,20 @@ class StyleBuild:
     reacts: list[Strip]  # the tap reaction, pre-tinted once per palette colour
 
 
-def anim(resource: str, box, *kids: ET.Element, tap: bool = False, **attrs) -> ET.Element:
-    ctl = (
-        dict(play="TAP", repeat="FALSE", beforePlaying="HIDE", afterPlaying="HIDE")
-        if tap
-        else dict(play="ON_VISIBLE", repeat="TRUE")
-    )
+# Playback. Every animation frame redraws the whole face, so calm clips play a short burst each time they
+# appear and then hold still; celebrations loop for as long as they last; the reaction plays once per tap.
+BURST = dict(play="ON_VISIBLE", repeat="FALSE", loopCount=3, afterPlaying="FIRST_FRAME")
+LOOP = dict(play="ON_VISIBLE", repeat="TRUE")
+TAP = dict(play="TAP", repeat="FALSE", beforePlaying="HIDE", afterPlaying="HIDE")
+
+
+def anim(resource: str, box, ctl: dict, *kids: ET.Element, **attrs) -> ET.Element:
     x, y, w, h = box
     return el(
         "PartAnimatedImage",
         *kids,
         el("AnimatedImage", resource=resource, format="WEBP"),
-        el("AnimationController", loopCount=1, **ctl),
+        el("AnimationController", **ctl),
         x=x,
         y=y,
         width=w,
@@ -94,31 +91,32 @@ def anim(resource: str, box, *kids: ET.Element, tap: bool = False, **attrs) -> E
 
 
 def clip_parts(prefix: str, r: Rendered, tint_expr: str) -> list[ET.Element]:
-    """A looping clip: tinted body layer under a fixed-colour detail layer, started together."""
+    """A clip: tinted body layer under a fixed-colour detail layer, started together."""
     name = f"{prefix}_{r.clip.name}"
+    ctl = LOOP if r.clip.state.kind == "celebrate" else BURST
     return [
-        anim(f"{name}_body", r.body.box, transform("tintColor", tint_expr), tintColor="#ffffffff"),
-        anim(f"{name}_detail", r.detail.box),
+        anim(f"{name}_body", r.body.box, ctl, transform("tintColor", tint_expr), tintColor="#ffffffff"),
+        anim(f"{name}_detail", r.detail.box, ctl),
     ]
 
 
 def reaction(prefix: str, reacts: list[Strip]) -> ET.Element:
     """Tap reaction. A tap starts only the topmost element, so it is one pre-tinted layer per colour."""
     n = len(reacts)
-    parts = [[anim(f"{prefix}_react_{i}", s.box, tap=True)] for i, s in enumerate(reacts)]
+    parts = [[anim(f"{prefix}_react_{i}", s.box, TAP)] for i, s in enumerate(reacts)]
     return condition([(f"({today(n)} == {i})", p) for i, p in enumerate(parts[1:], 1)], parts[0])
 
 
-def pet_tree(cfg: Config, prefix: str, style: str, palette: list[str], sb: StyleBuild) -> ET.Element:
+def pet_tree(cfg: Config, pet: str, style: str, sb: StyleBuild) -> ET.Element:
     """The pet with its need lanes (hidden in ambient) and the clock (always shown)."""
-    t = tint(palette)
+    prefix, t = f"{pet}_{style}", tone(pet, "skin")
     cases = [(cond, clip_parts(prefix, sb.clips[clip], t)) for clip, cond in mood.branches(cfg)]
     awake = group(
         f"{prefix}_awake",
         ambient_hidden(),
         condition(cases, clip_parts(prefix, sb.clips["idle0"], t)),
         reaction(prefix, sb.reacts),  # the topmost tappable element: a tap starts only that one
-        *rim.needs(cfg, style, palette, prefix),  # above the reaction, so its glow never veils the rim
+        *rim.needs(cfg, style, pet, prefix),  # above the reaction, so its glow never veils the rim
     )
     ax, ay, aw, ah = sb.ambient_box
     amb = el(
@@ -131,7 +129,7 @@ def pet_tree(cfg: Config, prefix: str, style: str, palette: list[str], sb: Style
         height=ah,
         alpha=0,
     )
-    return group(prefix, awake, amb, rim.clock(style, palette, prefix))
+    return group(prefix, awake, amb, rim.clock(style, pet, prefix))
 
 
 # --- document -----------------------------------------------------------------------------------
@@ -153,11 +151,10 @@ def watchface(cfg: Config, pets: list[PetBuild], *, defaults=None) -> ET.Element
     pet_options = {
         p.name: group(
             f"pet_{p.name}",
-            listing("style", {s: pet_tree(cfg, f"{p.name}_{s}", s, p.palette, p.styles[s]) for s in styles}),
+            listing("style", {s: pet_tree(cfg, p.name, s, p.styles[s]) for s in styles}),
         )
         for p in pets
     }
-    palettes = {p.name: p.palette for p in pets}
     configs = el(
         "UserConfigurations",
         el(
@@ -179,8 +176,9 @@ def watchface(cfg: Config, pets: list[PetBuild], *, defaults=None) -> ET.Element
         "Scene",
         *data,
         compute("energy", mood.energy(cfg)),
+        *references({p.name: p.palette for p in pets}),
         listing("pet", pet_options),
-        *(rim.utility(i, s, palettes, styles) for i, s in enumerate(rim.SLOTS)),
+        *(rim.utility(i, s, [p.name for p in pets], styles) for i, s in enumerate(rim.SLOTS)),
         backgroundColor="#ff000000",
     )
     return el(

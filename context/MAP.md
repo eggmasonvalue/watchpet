@@ -13,7 +13,7 @@ Where things live and how data flows. Code is the source of truth for behaviour.
 | `src/watchpet/pets/` | One module per pet (`NAME`, `PALETTE`, `draw`); auto-discovered |
 | `src/watchpet/render.py` | Clip catalogue; renders clips into cropped body/detail `Strip`s and ambient |
 | `src/watchpet/mood.py` | Config → WFF expressions (energy, branches); Python mirror `evaluate`/`select` |
-| `src/watchpet/tones.py` | Today's palette colour and the OKLCH tones derived from it (fill, track, ink, …) |
+| `src/watchpet/tones.py` | Today's palette colour and the OKLCH tones derived from it, published once as references |
 | `src/watchpet/rim.py` | Around the pet: need lanes, utility slots, clock, pixel sprites; both styles |
 | `src/watchpet/wff.py` | Small XML builders |
 | `src/watchpet/face.py` | Assembles `watchface.xml`: data slots, energy node, pet tree, utility slots |
@@ -23,6 +23,7 @@ Where things live and how data flows. Code is the source of truth for behaviour.
 | `src/watchpet/cli.py` | `watchpet` command |
 | `face/` | Static Android bits: manifest, `watch_face_info.xml`, bundled fonts, their licences |
 | `tools/fonts.py` | Prepares `face/res/font/` from upstream fonts (run by hand; output committed) |
+| `tools/glance.py` | Measures the runtime's CPU over one glance at the watch |
 | `tests/` | Mood logic via the mirror; pet contract |
 | `build/` | Generated: resources, APK, previews, screenshots (gitignored) |
 | `scratch/` | Gitignored scratchpad: probes, mockups, non-durable notes |
@@ -51,16 +52,18 @@ flowchart TD
   fitbit[Fitbit provider] -->|GOAL_PROGRESS| slot[hidden data slot]
   slot -->|Reference| mv["[REFERENCE.metric_v/_g]"]
   mv --> energy["energy node → [REFERENCE.energy]"]
-  native["[STEP_COUNT], [HEART_RATE], [SECONDS_IN_DAY]"] --> energy
+  native["[STEP_COUNT], [HEART_RATE], [HOUR_0_23], [MINUTE]"] --> energy
   energy --> cond{Condition, first match}
   native --> cond
-  cond -->|asleep / cheerN / exercise / idleN| clip[body layer × daily tint + detail layer]
+  cond -->|asleep / cheerN / exercise / idleN| clip["body layer × daily tint + detail layer<br/>(a burst; cheers loop)"]
   mv --> lane["need lane: number, bar, pace tick, goal"]
   native --> lane
   tap((tap)) --> react["react_i (pre-tinted, today's colour)"]
   providers[user's providers] --> util["utility slots: icon + value"]
+  day["[DAY_OF_YEAR]"] --> tones["tone nodes → [REFERENCE.pet_tone]"]
+  tones --> clip & lane & util
 ```
 
-Scene order (back to front): data slots, energy node, pet (`ListConfiguration` pet → style →
+Scene order (back to front): data slots, energy node, tone nodes, pet (`ListConfiguration` pet → style →
 pet clip `Condition`, tap reaction, need lanes, clock), utility slots (each switches on pet and
 style inside its `Complication`).

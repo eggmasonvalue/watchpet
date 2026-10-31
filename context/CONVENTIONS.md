@@ -11,6 +11,7 @@
 - Verify on the watch: `uv run watchpet install`, then `uv run watchpet shot`.
 - Test other settings with `install --set key=value`; it reinstalls from scratch.
 - Regenerate bundled fonts: `uv run --with fonttools python tools/fonts.py`.
+- Measure battery: `uv run python tools/glance.py` on the old and the new build.
 - Set `MSYS_NO_PATHCONV=1` before adb commands that use `/sdcard/...` paths in Git Bash.
 
 ## Code
@@ -37,8 +38,11 @@
 - Register new Fitbit providers in `mood.FITBIT`.
 - Keep complication slots to 8 or fewer in total.
 - Keep a utility slot's bounds tight to its labels in both styles.
-- Draw rim parts in white and colour them with a `tones.tone` tint.
+- Draw rim parts in white and tint them.
 - Add an icon to `rim.ICONS` and `rim.PIXEL_ICONS` together, then regenerate the fonts.
 - Keep pixel-style text and sprites on whole pixels: text at multiples of 8, rotations of exactly 90°.
 - Draw pixel-style text and icons with `rim.outlined`.
 - Keep tap targets single-layer.
+- Read the time of day through `mood.MINUTES`; never use per-second sources such as `[SECONDS_IN_DAY]`.
+- Loop only celebrations; play other clips as a burst (`face.BURST`).
+- Colour parts with `tones.tone(pet, name)`; add new tones as `Tones` fields.

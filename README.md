@@ -17,6 +17,8 @@ judged against your own goal and the time of day.
 - **Celebrations escalate** at 100%, 125%, 150% and 200% of your goal.
 - **Exercising** (heart rate ≥ 110) and **asleep** (22:00–05:00) have their own animations.
 - **Tap the pet** for a reaction.
+- **Easy on the battery.** When the screen wakes, the pet animates for a few seconds, then holds
+  still. Celebrations keep going while they last.
 - **A new colour every day**, picked from each pet's palette. Everything around the pet is drawn
   in tones of it.
 - **The pet gets the room.** The clock is small, at the bottom; six complications hug the rim as
