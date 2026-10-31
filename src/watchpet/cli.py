@@ -14,8 +14,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, desc in (("build", "build the APK"), ("install", "build, install and activate on the watch")):
         p = sub.add_parser(name, help=desc)
-        p.add_argument("--demo", action="store_true", help="fill rim slots with system providers")
-        p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="initial pet|style|clock")
+        p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="initial pet|style")
     sub.add_parser("preview", help="contact sheet + GIFs of every clip in build/preview")
     p = sub.add_parser("shot", help="screenshot the watch into build/shots")
     p.add_argument("name", nargs="?", default=None)
@@ -32,7 +31,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd in ("build", "install"):
         from .build import PACKAGE, build
 
-        apk = build(demo=args.demo, defaults=dict(s.split("=", 1) for s in args.set))
+        apk = build(defaults=dict(s.split("=", 1) for s in args.set))
         print(f"built {apk}")
         if args.cmd == "install":
             android.install(apk, PACKAGE, fresh=bool(args.set))

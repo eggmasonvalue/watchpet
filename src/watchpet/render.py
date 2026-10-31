@@ -11,12 +11,13 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from types import ModuleType
 
-from PIL import Image, ImageChops, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageOps
 
 from .canvas import DESIGN, Canvas, Layer, State, hx
 from .pets import discover
 
 FPS = 10
+STAGE_R = 192  # the pet's circle; the rim (rim.py) lives outside it
 STYLES = {"vector": (DESIGN * 4, Image.Resampling.BOX), "pixel": (DESIGN // 4, Image.Resampling.NEAREST)}
 AMBIENT = State("ambient", energy=0.1)
 
@@ -116,6 +117,16 @@ def union(boxes: Iterable[tuple[int, int, int, int] | None]) -> tuple[int, int, 
     return (min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs))
 
 
+def _cover(box: tuple[int, int, int, int]) -> Image.Image:
+    """Mask of ``box`` within the pet's stage circle (so the rim around it stays visible)."""
+    c, r = DESIGN / 2, STAGE_R
+    stage = Image.new("L", (DESIGN, DESIGN), 0)
+    ImageDraw.Draw(stage).ellipse([c - r, c - r, c + r, c + r], fill=255)
+    rect = Image.new("L", (DESIGN, DESIGN), 0)
+    rect.paste(255, box)
+    return ImageChops.multiply(stage, rect)
+
+
 def _render(pet_name: str, style: str, clip: Clip, place: Placement, backdrop=None) -> Rendered:
     pet = discover()[pet_name]
     body, detail = [], []
@@ -124,7 +135,7 @@ def _render(pet_name: str, style: str, clip: Clip, place: Placement, backdrop=No
         b = frame(pet, style, st, "body", place)
         if backdrop:  # opaque black behind the clip hides whatever plays underneath it
             under = Image.new("RGBA", b.size, (0, 0, 0, 0))
-            under.paste((0, 0, 0, 255), backdrop)
+            under.paste((0, 0, 0, 255), mask=_cover(backdrop))
             b = Image.alpha_composite(under, b)
         body.append(b)
         detail.append(frame(pet, style, st, "detail", place))

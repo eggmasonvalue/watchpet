@@ -10,7 +10,7 @@
 - Review art: `uv run watchpet preview`, then read `build/preview/sheet.png`.
 - Verify on the watch: `uv run watchpet install`, then `uv run watchpet shot`.
 - Test other settings with `install --set key=value`; it reinstalls from scratch.
-- Show rim complications with `--demo`.
+- Regenerate bundled fonts: `uv run --with fonttools python tools/fonts.py`.
 - Set `MSYS_NO_PATHCONV=1` before adb commands that use `/sdcard/...` paths in Git Bash.
 
 ## Code
@@ -32,8 +32,12 @@
 
 ## Watch face
 
-- Generate WFF expressions only in `mood.py`, using the subset `mood.evaluate` understands.
+- Generate WFF expressions only in `mood.py` (mood) and `rim.py` (layout), using functions
+  `mood.evaluate` understands.
 - Register new Fitbit providers in `mood.FITBIT`.
 - Keep complication slots to 8 or fewer in total.
-- Keep a rim slot's bounds tight to its arc.
+- Keep a utility slot's bounds tight to its labels in both styles.
+- Draw rim parts in white and colour them with a `tones.tone` tint.
+- Add an icon to `rim.ICONS` and `rim.PIXEL_ICONS` together, then regenerate the fonts.
+- Keep pixel-style text and sprites on whole pixels: text at multiples of 8, rotations of exactly 90°.
 - Keep tap targets single-layer.

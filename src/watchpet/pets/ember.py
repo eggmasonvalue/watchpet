@@ -29,9 +29,9 @@ def _size(s: State) -> float:
         case "asleep" | "ambient":
             return 0.38
         case "exercise":
-            return 1.12
+            return 1.0
         case "celebrate":
-            return 1.04 + 0.03 * s.tier
+            return 0.96 + 0.02 * s.tier
         case "react":
             return 0.9 + 0.35 * math.sin(math.pi * s.t) * (1 - s.t * 0.5)
         case _:
@@ -52,9 +52,9 @@ def draw(c: Canvas, s: State) -> None:
     if s.kind != "ambient":  # warm glow, banded so it also reads as pixel art
         for i in range(6, 0, -1):
             g = (0.05 + 0.03 * (6 - i)) * (0.3 + 0.7 * lit)
-            c.ellipse(CX, BASE - H * 0.45, wd * (1.0 + i * 0.15), H * (0.42 + i * 0.04), Body(g))
+            c.ellipse(CX, BASE - H * 0.45, wd * (1.0 + i * 0.13), H * (0.4 + i * 0.03), Body(g))
     if s.kind == "celebrate" and s.tier >= 3:
-        aura(c, s, CX, BASE - H * 0.45, max(wd * 1.3, H * 0.55))
+        aura(c, s, CX, BASE - H * 0.45, max(wd * 1.15, H * 0.46))
     c.line([(CX - 60, BASE + 6), (CX + 48, BASE - 8)], 14, LOG)
     c.line([(CX - 48, BASE - 8), (CX + 60, BASE + 6)], 14, mix(LOG, (0, 0, 0), 0.25))
 
@@ -87,4 +87,4 @@ def draw(c: Canvas, s: State) -> None:
             if s.tier >= 2:
                 confetti(c, s, CX, BASE - H * 0.5, 4 * s.tier, spread=0.9 + 0.08 * s.tier)
             if s.tier >= 4:
-                crown(c, CX + lean, BASE - H - 4, 38)
+                crown(c, CX + lean, BASE - H - 2, 30)

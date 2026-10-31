@@ -6,10 +6,11 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import android, face
+from . import android, face, rim
 from .config import ROOT, Config, load
 from .pets import discover
 from .render import STYLES, Placement, Rendered, ambient, catalogue, pool, render_pet
+from .wff import C, W, to_xml
 
 BUILD = ROOT / "build"
 FACE = ROOT / "face"
@@ -36,17 +37,17 @@ def _strings_xml(strings: dict[str, str]) -> str:
 
 
 def _preview(renders, pet: str, style: str, palette: list[str]) -> Image.Image:
-    """Store-style preview: default pet on black with the default clock."""
+    """Editor preview: the default pet on black with the clock."""
     clips, _ = renders[pet, style]
     r = next(c for c in clips if c.clip.name == "idle2")
-    im = Image.new("RGBA", (face.W, face.W), (0, 0, 0, 255))
+    im = Image.new("RGBA", (W, W), (0, 0, 0, 255))
     im.alpha_composite(r.composite(0, palette[0]))
-    d = ImageDraw.Draw(im)
-    d.text((face.C, 403), "10:08", font=ImageFont.load_default(40), fill="white", anchor="mm")
+    clock = ImageFont.truetype(str(rim.FONTS / "fredoka.ttf"), rim.CLOCK)
+    ImageDraw.Draw(im).text((C, 395), "10:08", font=clock, fill="white", anchor="mm")
     return im.convert("RGB")
 
 
-def build(*, demo: bool = False, defaults: dict[str, str] | None = None) -> Path:
+def build(*, defaults: dict[str, str] | None = None) -> Path:
     cfg = load()
     pets = discover()
     renders = render_all(cfg)
@@ -74,10 +75,12 @@ def build(*, demo: bool = False, defaults: dict[str, str] | None = None) -> Path
             styles[style] = face.StyleBuild(by_name, amb_box, reacts)
         builds.append(face.PetBuild(name, mod.PALETTE, styles))
 
+    for name, im in rim.assets(cfg).items():
+        im.save(res / "drawable" / f"{name}.png", optimize=True)
     first = next(b for b in builds if b.name == cfg.default_pet)
     _preview(renders, first.name, cfg.default_style, first.palette).save(res / "drawable" / "preview.png")
     (res / "values" / "strings.xml").write_text(_strings_xml(face.strings(cfg, builds)), encoding="utf-8")
     xml = res / "raw" / "watchface.xml"
-    xml.write_bytes(face.to_xml(face.watchface(cfg, builds, demo=demo, defaults=defaults)))
+    xml.write_bytes(to_xml(face.watchface(cfg, builds, defaults=defaults)))
     android.validate(xml)
     return android.package(res, FACE / "AndroidManifest.xml", BUILD / "watchpet.apk", int(time.time()))

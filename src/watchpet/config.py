@@ -19,6 +19,7 @@ class Metric:
     bands: tuple[float, ...] = (0.5, 0.8, 1.1, 1.4)
     grace: float = 0.05
     celebrate: bool = True
+    icon: str = ""  # a rim.ICONS name; empty picks one from the source
 
     def __post_init__(self):
         assert self.mode in ("pace", "progress"), f"{self.name}: bad mode {self.mode}"

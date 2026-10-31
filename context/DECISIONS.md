@@ -110,3 +110,41 @@ watch was about 41 MB with the face active.
 Tradeoff: Publishing to Play would require fewer frames, smaller clips, or fewer branches.
 
 Status: active
+
+## 2026-10-31 — Goals are the pet's needs; the rim carries the data
+
+Context: After a week on the wrist, v0 felt disconnected. The mood came from a hidden calorie
+slot, so the pet drooped with no visible cause. Around it sat four generic gauges: thin white
+arcs with text squeezed under them. On a pet face, how it feels decides whether it works.
+
+Decision:
+
+- **Needs:** every mood metric is drawn as a need lane across the top arc: icon, value, a bar
+  with an expected-by-now tick, the stretch you're behind by, and the goal. The goal sparkles
+  when reached, and a second lap shows past 100%. Numbers are always shown.
+- **Space:** the pet is as large as fits (scale 1.6). The clock is small at the bottom; the
+  system's status icons may overlap it.
+- **Utilities:** six user complications hug the rim as an icon plus a value. They are not
+  gauges, and they have sensible system defaults.
+- **Colour:** everything is drawn in OKLCH tones of the day's pet colour.
+- **Style toggle:** it restyles all of it.
+  - Vector: Fredoka along the rim.
+  - Pixel: Press Start 2P on a 2-px grid, bars made of cells on the pet's 4-px grid, and side
+    labels turned exactly 90°.
+- **Fonts:** bundled, prepared by `tools/fonts.py`. Fredoka's digits are made equal-width.
+
+Tradeoff:
+
+- **Rejected after mockups and use:**
+  - objects in the pet's world, such as orbs (they only suit mochi and leave uneven space);
+  - a big top clock or side chips (both shrink the pet);
+  - text stacked under arcs (thins them);
+  - number-free gauges;
+  - Google's stock rim lanes as-is.
+- **Icon placement:** a provider's icon can't be inlined in text, because `InlineImage` takes
+  only bundled resources. Icon positions are computed from `textLength`: exact for digits,
+  approximate for letters.
+- **Pixel icons:** in pixel style, provider icons stay smooth.
+- **XML size:** tones are repeated per element, so `watchface.xml` is about 600 KB.
+
+Status: active

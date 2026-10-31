@@ -9,13 +9,20 @@ judged against your own goal and the time of day.
 | **Mochi** (blob) | slumped, droopy eyes, dim | round, calm | bouncy, sparkly | jumps with confetti |
 | **Ember** (campfire spirit) | small, dim flame | steady flame | big, bright, sparks | escalating fireworks |
 
+- **Your goals are the pet's needs.** Each goal runs across the top of the face as one lane:
+  icon, today's number, a bar with a tick where you should be by now, and the goal. The stretch
+  you're behind by is lit up. Hitting the goal sparkles; going past it starts a second lap.
 - **Mood follows pace, not totals.** At 09:00 you are compared with what 09:00 should look like.
 - **Celebrations escalate** at 100%, 125%, 150% and 200% of your goal.
 - **Exercising** (heart rate ≥ 110) and **asleep** (22:00–05:00) have their own animations.
 - **Tap the pet** for a reaction.
-- **A new colour every day**, picked from each pet's palette.
-- **Settings on the watch:** pet (Mochi or Ember), style (vector or pixel), clock (below the
-  pet, top arc, or off), and four rim complications, empty by default.
+- **A new colour every day**, picked from each pet's palette. Everything around the pet is drawn
+  in tones of it.
+- **The pet gets the room.** The clock is small, at the bottom; six complications hug the rim as
+  an icon and a value each. Defaults: sunrise/sunset, heart rate, date, battery, steps and
+  notifications.
+- **Settings on the watch:** pet (Mochi or Ember), style (vector or pixel; pixel turns the bars
+  into cells and the type into a pixel font), and the six complications.
 
 The default metric is Fitbit calories. Built with the declarative
 [Watch Face Format](https://developer.android.com/training/wearables/wff) (WFF 4, Wear OS 6+);
@@ -60,9 +67,8 @@ To change settings on the watch, long-press the face and choose **Customize**.
 
 `build` and `install` also accept these options:
 
-- `--demo` fills the rim slots with system data.
-- `--set pet=ember --set style=pixel --set clock=arc` changes the initial settings. It
-  reinstalls from scratch so they take effect.
+- `--set pet=ember --set style=pixel` changes the initial settings. It reinstalls from scratch
+  so they take effect.
 - `--config FILE` (before the subcommand) uses a different tuning file.
 
 ## Tuning
@@ -75,8 +81,9 @@ Edit [`config/watchpet.toml`](config/watchpet.toml), then reinstall:
 - the celebration milestones
 - each metric's source, pace curve, bands and weight
 
-Add a metric by adding a `[metrics.<name>]` table. Sources: `native:steps` and
-`fitbit:{calories,azm,floors,distance,steps}`.
+Add a metric by adding a `[metrics.<name>]` table; each metric is also a need lane on the face.
+Sources: `native:steps` and `fitbit:{calories,azm,floors,distance,steps}`. A metric may set
+`icon` to a name in `rim.ICONS`.
 
 ## Adding a pet
 
@@ -93,4 +100,5 @@ The build picks it up automatically. Then:
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Bundled fonts keep their own licences, in [`face/licenses/`](face/licenses):
+Fredoka and Press Start 2P (SIL OFL 1.1), Material Symbols (Apache 2.0).
