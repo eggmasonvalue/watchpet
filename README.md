@@ -10,8 +10,9 @@ judged against your own goal and the time of day.
 | **Ember** (campfire spirit) | small, dim flame | steady flame | big, bright, sparks | escalating fireworks |
 
 - **Your goals are the pet's needs.** Each goal runs across the top of the face as one lane:
-  icon, today's number, a bar with a tick where you should be by now, and the goal. The stretch
-  you're behind by is lit up. Hitting the goal sparkles; going past it starts a second lap.
+  icon, today's number, a bar and the goal. When you're behind, the stretch you owe is lit; when
+  you're ahead, a notch marks where you should be by now. A reached goal turns a second colour and
+  sparkles; going past it starts a second lap.
 - **Mood follows pace, not totals.** At 09:00 you are compared with what 09:00 should look like.
 - **Celebrations escalate** at 100%, 125%, 150% and 200% of your goal.
 - **Exercising** (heart rate ≥ 110) and **asleep** (22:00–05:00) have their own animations.

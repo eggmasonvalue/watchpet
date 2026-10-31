@@ -10,6 +10,7 @@ tools/fonts.py; Press Start 2P is monospaced), so icons and bars sit snugly agai
 
 import math
 import xml.etree.ElementTree as ET
+from copy import deepcopy
 from dataclasses import dataclass
 from functools import cache
 
@@ -28,8 +29,9 @@ NEED_ARC = (-58.0, 58.0)  # clock degrees the need lanes share (vector)
 PIXEL_NEED_ARC = (-46.0, 46.0)  # pixel bars leave room for the upright labels at their ends
 LANE_GAP = 6.0  # degrees between need lanes
 GAP = 3.0  # degrees between a lane's head, bar and goal
-NUM, GOAL, UTIL, CLOCK = 27, 18, 19, 38  # Fredoka sizes
-PX, PX_CLOCK = 16, 24  # Press Start 2P sizes: 2-px and 3-px pixels
+NUM, GOAL, UTIL, CLOCK = 27, 18, 22, 46  # Fredoka sizes
+UTIL_ICON = 21  # vector utility icon size
+PX, PX_CLOCK = 16, 32  # Press Start 2P sizes: 2-px pixels, and the pet's own 4-px
 GRID = 4  # the pet's pixel size
 CELLS = 14  # pixel cells across the full need arc
 
@@ -73,13 +75,13 @@ class Slot:
 
 SLOTS = [
     Slot("left_top", "Left, upper", 280, ("left", 38, 186), 5, ("SUNRISE_SUNSET", "SHORT_TEXT")),
-    Slot("left_low", "Left, lower", 246, ("left", 38, 276), 5, ("HEART_RATE", "SHORT_TEXT")),
-    Slot("bottom_left", "Bottom left", 212, ("corner", 106, 358), 6, ("DAY_AND_DATE", "SHORT_TEXT")),
+    Slot("left_low", "Left, lower", 247, ("left", 38, 276), 5, ("HEART_RATE", "SHORT_TEXT")),
+    Slot("bottom_left", "Bottom left", 215, ("corner", 106, 358), 6, ("DAY_AND_DATE", "SHORT_TEXT")),
     Slot("right_top", "Right, upper", 80, ("right", W - 38, 186), 5, ("WATCH_BATTERY", "RANGED_VALUE")),
-    Slot("right_low", "Right, lower", 114, ("right", W - 38, 276), 5, ("STEP_COUNT", "SHORT_TEXT")),
-    Slot("bottom_right", "Bottom right", 148, ("corner", W - 106, 358), 6, ("UNREAD_NOTIFICATION_COUNT", "SHORT_TEXT")),
+    Slot("right_low", "Right, lower", 113, ("right", W - 38, 276), 5, ("STEP_COUNT", "SHORT_TEXT")),
+    Slot("bottom_right", "Bottom right", 145, ("corner", W - 106, 358), 6, ("UNREAD_NOTIFICATION_COUNT", "SHORT_TEXT")),
 ]
-UTIL_SPAN = 32  # degrees per vector utility lane
+UTIL_SPAN = 34  # degrees per vector utility lane
 UTIL_TYPES = ["SHORT_TEXT", "RANGED_VALUE", "GOAL_PROGRESS", "MONOCHROMATIC_IMAGE"]
 
 
@@ -141,6 +143,17 @@ def tinted(name: str, color: str, *kids: ET.Element | None, alpha: str | None = 
     if alpha:
         ts.append(transform("alpha", f"({alpha}) * 255"))
     return group(name, *ts, *kids, box=box, tintColor="#ffffffff")
+
+
+OUTLINE = [(dx, dy) for dx in (-2, 0, 2) for dy in (-2, 0, 2) if dx or dy]  # one 2-px unit, all around
+
+
+def outlined(name: str, color: str, *kids: ET.Element, alpha: str | None = None) -> ET.Element:
+    """Pixel text the way games draw HUDs: a black outline, one unit wide, so it reads over the pet."""
+    ring = [group(f"{name}_o{i}", *deepcopy(kids), box=(dx, dy, W, W)) for i, (dx, dy) in enumerate(OUTLINE)]
+    show = [transform("alpha", f"({alpha}) * 255")] if alpha else []
+    outline = group(f"{name}_outline", *ring, tintColor="#ff000000")
+    return group(name, *show, outline, tinted(f"{name}_ink", color, *kids))
 
 
 def arc(start: str | float, end: str | float, thickness: float = BAR, r: float = R) -> ET.Element:
@@ -221,37 +234,25 @@ def need_vector(cfg: Config, m: Metric, lane: tuple[float, float], palette: list
     def along(f: str) -> str:
         return f"({b0} + ({b1} - {b0}) * clamp({f}, 0, 1))"
 
-    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "ink", "muted")}
+    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "reward", "muted")}
     parts = [tinted(f"{key}_track", t["track"], arc(b0, b1))]
     if n.e:
         owe = f"({n.has} && {n.p} < {n.e})"
         parts.append(tinted(f"{key}_owe", t["owe"], arc(along(n.p), along(n.e)), alpha=owe))
     parts.append(tinted(f"{key}_fill", t["fill"], arc(b0, along(n.p)), alpha=n.has))
-    parts.append(tinted(f"{key}_lap", t["ink"], arc(b0, along(f"{n.p} - 1"), thickness=6), alpha=f"{n.p} > 1.02"))
-    if n.e:
-        tick = el(
-            "PartDraw",
-            transform("angle", along(n.e)),
-            el(
-                "Line",
-                el("Stroke", color="#ffffffff", thickness=3, cap="ROUND"),
-                startX=C,
-                startY=C - R - BAR / 2 - 5,
-                endX=C,
-                endY=C - R + BAR / 2 + 5,
-            ),
-            x=0,
-            y=0,
-            width=W,
-            height=W,
-        )
-        parts.append(tinted(f"{key}_tick", t["ink"], tick, alpha=f"{n.has} && {n.p} < 1"))
+    parts.append(tinted(f"{key}_lap", t["reward"], arc(b0, along(f"{n.p} - 1"), thickness=6), alpha=f"{n.p} > 1.02"))
+    if n.e:  # behind, the owe stretch shows pace; ahead, a notch in the fill does
+        notch = el("Line", el("Stroke", color="#ff000000", thickness=4), startX=C, startY=C - R - BAR / 2 - 1,
+                   endX=C, endY=C - R + BAR / 2 + 1)  # fmt: skip
+        notch = el("PartDraw", transform("angle", along(n.e)), notch, x=0, y=0, width=W, height=W)
+        ahead = f"({n.has} && {n.p} > {n.e} && {n.p} < 1)"
+        parts.append(group(f"{key}_notch", transform("alpha", f"{ahead} * 255"), notch))
     sparkles = []
     for i, f in enumerate((0.14, 0.38, 0.62, 0.86)):
         size = 14 if i % 2 else 18
         x, y = at(a + (b - a) * f, R + (13 if i % 2 else -15))
         sparkles.append(image("rim_sparkle", (round(x - size / 2), round(y - size / 2), size, size)))
-    parts.append(tinted(f"{key}_sparkles", t["ink"], *sparkles, alpha=n.done))
+    parts.append(tinted(f"{key}_sparkles", t["reward"], *sparkles, alpha=n.done))
 
     def label(*fonts: ET.Element, align: str) -> ET.Element:
         return circular(list(fonts), a, b, align)
@@ -265,7 +266,7 @@ def need_vector(cfg: Config, m: Metric, lane: tuple[float, float], palette: list
     goal = font(template("%s", number(n.g)), GOAL)
     parts.append(tinted(f"{key}_goal", t["muted"], label(goal, align="END"), alpha=f"{n.has} && !{n.done}"))
     reached = [font(glyph("check_circle"), GOAL, "icons"), font(template(" %s", number(n.g)), GOAL)]
-    parts.append(tinted(f"{key}_reached", t["ink"], label(*reached, align="END"), alpha=n.done))
+    parts.append(tinted(f"{key}_reached", t["reward"], label(*reached, align="END"), alpha=n.done))
     return group(key, *parts)
 
 
@@ -289,9 +290,9 @@ def _sprite(name: str, pixels: set[tuple[int, int]], shade: dict[tuple[int, int]
 
 
 @cache
-def pixel_bar(key: str, a0: float, a1: float, n: int) -> tuple[list[Sprite], list[Sprite], list[Sprite]]:
-    """(cells, cores, marks): a segmented ring on the 4-px grid. Cells have a bright outer row and a
-    shaded inner row; cores are their middle rows (the second-lap highlight); marks sit in the gaps."""
+def pixel_bar(key: str, a0: float, a1: float, n: int) -> tuple[list[Sprite], list[Sprite]]:
+    """(cells, cores): a segmented ring on the 4-px grid. Cells have a bright outer row and a shaded
+    inner row; cores are their middle rows (the second-lap highlight)."""
     N = W // GRID
     r0, r1 = (R - BAR / 2) / GRID, (R + BAR / 2) / GRID
     seg = (a1 - a0) / n
@@ -314,16 +315,9 @@ def pixel_bar(key: str, a0: float, a1: float, n: int) -> tuple[list[Sprite], lis
             elif rr < r1 - 1:
                 shade[x, y] = 228
                 cores[k].add((x, y))
-    marks = []
-    for j in range(n + 1):
-        pa = a0 + j * seg
-        pts = {(math.floor(at(pa, rr * GRID)[0] / GRID), math.floor(at(pa, rr * GRID)[1] / GRID))
-               for rr in range(round(r0) - 1, round(r1) + 1)}  # fmt: skip
-        marks.append(_sprite(f"{key}_mark{j}", pts))
     return (
         [_sprite(f"{key}_cell{k}", c, shade) for k, c in enumerate(cells)],
         [_sprite(f"{key}_core{k}", c) for k, c in enumerate(cores)],
-        marks,
     )
 
 
@@ -345,8 +339,8 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
     n = Need.of(cfg, m)
     a, b = lane
     count = cell_count(a, b)
-    cells, cores, marks = pixel_bar(f"px_{m.name}", a, b, count)
-    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "ink", "muted")}
+    cells, cores = pixel_bar(f"px_{m.name}", a, b, count)
+    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "reward", "muted")}
 
     def lit(f: str, k: int) -> str:
         return f"({n.has} && ({f}) * {count} >= {k + 0.5})"
@@ -361,23 +355,16 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
         parts.append(layer("owe", cells, t["owe"], lambda k: lit(n.e, k)))
     parts += [
         layer("fill", cells, t["fill"], lambda k: lit(n.p, k)),
-        layer("lap", cores, t["ink"], lambda k: lit(f"{n.p} - 1", k)),
+        layer("lap", cores, t["reward"], lambda k: lit(f"{n.p} - 1", k)),
     ]
-    if n.e:
-        where = f"({n.e}) * {count}"
-        parts.append(
-            layer(
-                "mark",
-                marks,
-                t["ink"],
-                lambda j: f"({n.has} && {n.p} < 1 && {where} >= {j - 0.5} && {where} < {j + 0.5})",
-            )
-        )
+    if n.e:  # behind, the owe cells show pace; ahead, the cell at pace dims
+        ahead, at_pace = f"({n.p} > {n.e} && {n.p} < 1)", f"floor(clamp({n.e}, 0, 0.999) * {count})"
+        parts.append(layer("notch", cells, t["owe"], lambda k: f"({lit(n.p, k)} && {ahead} && {at_pace} == {k})"))
     plus = []
     for i, f in enumerate((0.12, 0.37, 0.63, 0.88)):
         x, y = at(a + (b - a) * f, R + (-16 if i % 2 == 0 else 14))
         plus.append(image("px_sparkle", (math.floor(x / GRID) * GRID - 4, math.floor(y / GRID) * GRID - 4, 12, 12)))
-    parts.append(tinted(f"{key}_sparkles", t["ink"], *plus, alpha=n.done))
+    parts.append(tinted(f"{key}_sparkles", t["reward"], *plus, alpha=n.done))
 
     # Upright labels at the bar's ends: head left-aligned at its start, goal right-aligned at its end.
     ya = round(at(a - 11, 186)[1] / 2) * 2
@@ -394,12 +381,12 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
     def goal() -> ET.Element:
         return text(template("%s", number(n.g)), (xb - 160, yb - 12, 160, 24), align="END")
 
-    parts.append(tinted(f"{key}_head", t["fill"], *head(template("%s", number(n.v))), alpha=n.has))
-    parts.append(tinted(f"{key}_nodata", t["muted"], *head("--"), alpha=f"!{n.has}"))
-    parts.append(tinted(f"{key}_goal", t["muted"], goal(), alpha=f"{n.has} && !{n.done}"))
+    parts.append(outlined(f"{key}_head", t["fill"], *head(template("%s", number(n.v))), alpha=n.has))
+    parts.append(outlined(f"{key}_nodata", t["muted"], *head("--"), alpha=f"!{n.has}"))
+    parts.append(outlined(f"{key}_goal", t["muted"], goal(), alpha=f"{n.has} && !{n.done}"))
     check_x = f"{xb} - textLength({number(n.g)}) * {PX} - 20"
     check = image("px_icon_check_circle", (0, yb - 7, 14, 14), transform("x", check_x))
-    parts.append(tinted(f"{key}_reached", t["ink"], goal(), check, alpha=n.done))
+    parts.append(outlined(f"{key}_reached", t["reward"], goal(), check, alpha=n.done))
     return group(key, *parts)
 
 
@@ -417,7 +404,7 @@ def needs(cfg: Config, style: str, palette: list[str], prefix: str) -> list[ET.E
 
 def clock(style: str, palette: list[str], prefix: str) -> ET.Element:
     size, family, box = (
-        (PX_CLOCK, "pixel", (128, 382, 200, 30)) if style == "pixel" else (CLOCK, "fredoka", (128, 372, 200, 46))
+        (PX_CLOCK, "pixel", (88, 384, 280, 32)) if style == "pixel" else (CLOCK, "fredoka", (98, 373, 260, 56))
     )
     x, y, w, h = box
     tt = el("TimeText", font(size=size, family=family), format="hh:mm", hourFormat="SYNC_TO_DEVICE", align="CENTER",
@@ -436,7 +423,7 @@ def _box(points: list[tuple[float, float]], pad: float = 0) -> tuple[int, int, i
 
 def _vector_points(s: Slot) -> list[tuple[float, float]]:
     a0, a1 = s.angle - UTIL_SPAN / 2, s.angle + UTIL_SPAN / 2
-    return [at(a0 + (a1 - a0) * i / 8, r) for i in range(9) for r in (R - 14, R + 14)]
+    return [at(a0 + (a1 - a0) * i / 8, r) for i in range(9) for r in (R - 16, R + 16)]
 
 
 def _pixel_points(s: Slot) -> list[tuple[float, float]]:
@@ -456,7 +443,7 @@ def _utility_vector(s: Slot, kind: str, t: dict[str, str], origin: tuple[int, in
     ox, oy = origin
     bottom = 90 < s.angle < 270
     sign = -1 if bottom else 1  # reading direction in clock degrees
-    icon_px, gap_px = 18, 2
+    icon_px, gap_px = UTIL_ICON, 2
     has_text = kind != "MONOCHROMATIC_IMAGE"
     value = f"subText([COMPLICATION.TEXT], 0, {s.chars + 3})"
     shift = (icon_px + gap_px) / 2 * 180 / math.pi / R
@@ -508,14 +495,14 @@ def _utility_pixel(s: Slot, kind: str, t: dict[str, str], origin: tuple[int, int
     if has_text:
         tx, ty = cx + 10 * ux, cy + 10 * uy
         box = (round(tx - length / 2), round(ty - 10), length, 20)
-        out.append(tinted(f"{s.name}_text", t["text"], text(template("%s", value), box, angle=angle)))
+        out.append(outlined(f"{s.name}_text", t["text"], text(template("%s", value), box, angle=angle)))
         u = f"(3 - textLength({value}) * {PX // 2})"
     else:
         u = "0"
     pos = [transform("x", f"{cx - 7:g} + {ux} * {u}"), transform("y", f"{cy - 7:g} + {uy} * {u}")]
     icon = provider_icon((0, 0, 14, 14), *pos)
     icon.set("angle", str(angle))
-    out.append(tinted(f"{s.name}_icon", t["icon"], icon))
+    out.append(outlined(f"{s.name}_icon", t["icon"], icon))
     return out
 
 

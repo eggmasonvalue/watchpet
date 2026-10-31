@@ -119,18 +119,25 @@ arcs with text squeezed under them. On a pet face, how it feels decides whether 
 
 Decision:
 
-- **Needs:** every mood metric is drawn as a need lane across the top arc: icon, value, a bar
-  with an expected-by-now tick, the stretch you're behind by, and the goal. The goal sparkles
-  when reached, and a second lap shows past 100%. Numbers are always shown.
+- **Needs:** every mood metric is drawn as a need lane across the top arc: icon, value, bar and
+  goal. Pace is a tone boundary, not a mark: behind, the owed stretch is lit; ahead, a black notch
+  (pixel: a dimmed cell) sits at pace. The goal sparkles when reached, and a second lap shows past
+  100%. Numbers are always shown.
 - **Space:** the pet is as large as fits (scale 1.6). The clock is small at the bottom; the
   system's status icons may overlap it.
 - **Utilities:** six user complications hug the rim as an icon plus a value. They are not
   gauges, and they have sensible system defaults.
-- **Colour:** everything is drawn in OKLCH tones of the day's pet colour.
+- **Colour:** everything is drawn in OKLCH tones of the day's pet colour, plus one Material 3
+  tertiary (hue + 60°) reserved for earned moments: goal reached, second lap, sparkles. Wear OS
+  themes the system from the face's colours, so the face is the source and can't read a system
+  palette.
+- **Size:** the pet's peak states (Ember's big flame, Mochi's goal jump) reach the top arc at 1.6,
+  so the pet doesn't grow further; spare room at the bottom moves it down instead.
 - **Style toggle:** it restyles all of it.
   - Vector: Fredoka along the rim.
   - Pixel: Press Start 2P on a 2-px grid, bars made of cells on the pet's 4-px grid, and side
-    labels turned exactly 90°.
+    labels turned exactly 90°. Text has a one-unit black outline, as game HUDs do, so it reads
+    over the pet.
 - **Fonts:** bundled, prepared by `tools/fonts.py`. Fredoka's digits are made equal-width.
 
 Tradeoff:
@@ -140,6 +147,8 @@ Tradeoff:
   - a big top clock or side chips (both shrink the pet);
   - text stacked under arcs (thins them);
   - number-free gauges;
+  - a white pace tick (it repeated the owed stretch's edge);
+  - tertiary on the utilities too (then it no longer means "earned");
   - Google's stock rim lanes as-is.
 - **Icon placement:** a provider's icon can't be inlined in text, because `InlineImage` takes
   only bundled resources. Icon positions are computed from `textLength`: exact for digits,

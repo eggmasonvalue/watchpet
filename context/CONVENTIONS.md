@@ -40,4 +40,5 @@
 - Draw rim parts in white and colour them with a `tones.tone` tint.
 - Add an icon to `rim.ICONS` and `rim.PIXEL_ICONS` together, then regenerate the fonts.
 - Keep pixel-style text and sprites on whole pixels: text at multiples of 8, rotations of exactly 90°.
+- Draw pixel-style text and icons with `rim.outlined`.
 - Keep tap targets single-layer.

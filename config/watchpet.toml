@@ -10,7 +10,7 @@ sleep = 22.0  # hour the day ends; after this the pet sleeps
 
 [layout]
 pet_scale = 1.6   # pet size relative to the design canvas
-pet_y = 222       # face y where the pet's design anchor lands
+pet_y = 230       # face y where the pet's design anchor lands
 
 [mood]
 exercise_hr = 110                    # bpm at or above which the pet is "exercising"

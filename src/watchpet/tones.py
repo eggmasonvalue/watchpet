@@ -3,10 +3,12 @@
 Each day the pet takes one palette colour (``today``). Everything around it is drawn in tones of that
 same hue, derived in OKLCH so lightness reads the same whatever the hue:
 
-    fill   need bar and need number        ink    clock, pace tick, goal reached
-    owe    the stretch you're behind by     text   utility values
-    track  empty bar                        icon   utility icons
-    muted  goal not yet reached
+    fill   need bar and need number        ink     clock
+    owe    the stretch you're behind by     text    utility values
+    track  empty bar                        icon    utility icons
+    muted  goal not yet reached             reward  goal reached, second lap, sparkles
+
+``reward`` is Material 3's tertiary: the hue turned 60°, so an earned goal changes colour.
 """
 
 import math
@@ -63,6 +65,7 @@ class Tones:
     text: RGB
     icon: RGB
     muted: RGB
+    reward: RGB
 
     @classmethod
     def of(cls, tint: str) -> "Tones":
@@ -75,9 +78,10 @@ class Tones:
             owe=tuple(round((a + b) / 2) for a, b in zip(track, fill, strict=True)),  # type: ignore[arg-type]
             track=track,
             ink=from_oklch(0.97, 0.025, hue),
-            text=from_oklch(0.88, chroma * 0.35, hue),
-            icon=from_oklch(0.66, chroma * 0.7, hue),
+            text=from_oklch(0.92, chroma * 0.35, hue),
+            icon=from_oklch(0.74, chroma * 0.7, hue),
             muted=from_oklch(0.62, chroma * 0.4, hue),
+            reward=from_oklch(0.86, max(chroma, 0.1), (hue + 60) % 360),
         )
 
 
