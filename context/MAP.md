@@ -62,5 +62,5 @@ flowchart TD
 ```
 
 Scene order (back to front): data slots, energy node, pet (`ListConfiguration` pet → style →
-pet clip `Condition`, need lanes, tap reaction, clock), utility slots (each switches on pet and
+pet clip `Condition`, tap reaction, need lanes, clock), utility slots (each switches on pet and
 style inside its `Complication`).

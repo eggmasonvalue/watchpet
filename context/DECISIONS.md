@@ -61,7 +61,8 @@ Decision:
 - **Two layers:** colours are split into a grey `Body` layer, which the watch multiplies by
   today's tint via `Transform target="tintColor"`, and a fixed-colour detail layer. The two
   WebP layers play in sync.
-- **Tap reaction:** WFF starts only the topmost element under a tap. So the reaction is
+- **Tap reaction:** WFF starts only the topmost tappable element under a tap; plain parts
+  drawn above it don't block the tap. So the reaction is
   flattened and pre-tinted once per palette colour, and today's copy is picked by a
   day-of-year `Condition`.
 
@@ -128,9 +129,14 @@ Decision:
 - **Utilities:** six user complications hug the rim as an icon plus a value. They are not
   gauges, and they have sensible system defaults.
 - **Colour:** everything is drawn in OKLCH tones of the day's pet colour, plus one Material 3
-  tertiary (hue + 60°) reserved for earned moments: goal reached, second lap, sparkles. Wear OS
-  themes the system from the face's colours, so the face is the source and can't read a system
-  palette.
+  tertiary (hue + 60°) for utility icons and earned moments (goal reached, second lap,
+  sparkles). Wear OS themes the system from the face's colours, so the face is the source and
+  can't read a system palette. Compared with true M3 schemes (2025 watch spec): their primary
+  turns the pet's colour into a standard pastel and their tracks are grey, so the rim stops
+  matching the pet; their tertiary varies from a gentle hue shift (TonalSpot) to a near-opposite
+  colour (Expressive). Ours keeps the pet's own saturation, which is what M3's Fidelity scheme
+  does.
+- **Layering:** need lanes are drawn above the tap reaction, so its glow never veils the rim.
 - **Size:** the pet's peak states (Ember's big flame, Mochi's goal jump) reach the top arc at 1.6,
   so the pet doesn't grow further; spare room at the bottom moves it down instead.
 - **Style toggle:** it restyles all of it.
@@ -148,7 +154,6 @@ Tradeoff:
   - text stacked under arcs (thins them);
   - number-free gauges;
   - a white pace tick (it repeated the owed stretch's edge);
-  - tertiary on the utilities too (then it no longer means "earned");
   - Google's stock rim lanes as-is.
 - **Icon placement:** a provider's icon can't be inlined in text, because `InlineImage` takes
   only bundled resources. Icon positions are computed from `textLength`: exact for digits,

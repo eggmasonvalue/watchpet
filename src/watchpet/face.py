@@ -117,8 +117,8 @@ def pet_tree(cfg: Config, prefix: str, style: str, palette: list[str], sb: Style
         f"{prefix}_awake",
         ambient_hidden(),
         condition(cases, clip_parts(prefix, sb.clips["idle0"], t)),
-        *rim.needs(cfg, style, palette, prefix),
-        reaction(prefix, sb.reacts),  # last: a tap starts only the topmost element under it
+        reaction(prefix, sb.reacts),  # the topmost tappable element: a tap starts only that one
+        *rim.needs(cfg, style, palette, prefix),  # above the reaction, so its glow never veils the rim
     )
     ax, ay, aw, ah = sb.ambient_box
     amb = el(

@@ -234,13 +234,13 @@ def need_vector(cfg: Config, m: Metric, lane: tuple[float, float], palette: list
     def along(f: str) -> str:
         return f"({b0} + ({b1} - {b0}) * clamp({f}, 0, 1))"
 
-    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "reward", "muted")}
+    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "tertiary", "muted")}
     parts = [tinted(f"{key}_track", t["track"], arc(b0, b1))]
     if n.e:
         owe = f"({n.has} && {n.p} < {n.e})"
         parts.append(tinted(f"{key}_owe", t["owe"], arc(along(n.p), along(n.e)), alpha=owe))
     parts.append(tinted(f"{key}_fill", t["fill"], arc(b0, along(n.p)), alpha=n.has))
-    parts.append(tinted(f"{key}_lap", t["reward"], arc(b0, along(f"{n.p} - 1"), thickness=6), alpha=f"{n.p} > 1.02"))
+    parts.append(tinted(f"{key}_lap", t["tertiary"], arc(b0, along(f"{n.p} - 1"), thickness=6), alpha=f"{n.p} > 1.02"))
     if n.e:  # behind, the owe stretch shows pace; ahead, a notch in the fill does
         notch = el("Line", el("Stroke", color="#ff000000", thickness=4), startX=C, startY=C - R - BAR / 2 - 1,
                    endX=C, endY=C - R + BAR / 2 + 1)  # fmt: skip
@@ -252,7 +252,7 @@ def need_vector(cfg: Config, m: Metric, lane: tuple[float, float], palette: list
         size = 14 if i % 2 else 18
         x, y = at(a + (b - a) * f, R + (13 if i % 2 else -15))
         sparkles.append(image("rim_sparkle", (round(x - size / 2), round(y - size / 2), size, size)))
-    parts.append(tinted(f"{key}_sparkles", t["reward"], *sparkles, alpha=n.done))
+    parts.append(tinted(f"{key}_sparkles", t["tertiary"], *sparkles, alpha=n.done))
 
     def label(*fonts: ET.Element, align: str) -> ET.Element:
         return circular(list(fonts), a, b, align)
@@ -266,7 +266,7 @@ def need_vector(cfg: Config, m: Metric, lane: tuple[float, float], palette: list
     goal = font(template("%s", number(n.g)), GOAL)
     parts.append(tinted(f"{key}_goal", t["muted"], label(goal, align="END"), alpha=f"{n.has} && !{n.done}"))
     reached = [font(glyph("check_circle"), GOAL, "icons"), font(template(" %s", number(n.g)), GOAL)]
-    parts.append(tinted(f"{key}_reached", t["reward"], label(*reached, align="END"), alpha=n.done))
+    parts.append(tinted(f"{key}_reached", t["tertiary"], label(*reached, align="END"), alpha=n.done))
     return group(key, *parts)
 
 
@@ -340,7 +340,7 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
     a, b = lane
     count = cell_count(a, b)
     cells, cores = pixel_bar(f"px_{m.name}", a, b, count)
-    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "reward", "muted")}
+    t = {k: tone(palette, k) for k in ("fill", "owe", "track", "tertiary", "muted")}
 
     def lit(f: str, k: int) -> str:
         return f"({n.has} && ({f}) * {count} >= {k + 0.5})"
@@ -355,7 +355,7 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
         parts.append(layer("owe", cells, t["owe"], lambda k: lit(n.e, k)))
     parts += [
         layer("fill", cells, t["fill"], lambda k: lit(n.p, k)),
-        layer("lap", cores, t["reward"], lambda k: lit(f"{n.p} - 1", k)),
+        layer("lap", cores, t["tertiary"], lambda k: lit(f"{n.p} - 1", k)),
     ]
     if n.e:  # behind, the owe cells show pace; ahead, the cell at pace dims
         ahead, at_pace = f"({n.p} > {n.e} && {n.p} < 1)", f"floor(clamp({n.e}, 0, 0.999) * {count})"
@@ -364,7 +364,7 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
     for i, f in enumerate((0.12, 0.37, 0.63, 0.88)):
         x, y = at(a + (b - a) * f, R + (-16 if i % 2 == 0 else 14))
         plus.append(image("px_sparkle", (math.floor(x / GRID) * GRID - 4, math.floor(y / GRID) * GRID - 4, 12, 12)))
-    parts.append(tinted(f"{key}_sparkles", t["reward"], *plus, alpha=n.done))
+    parts.append(tinted(f"{key}_sparkles", t["tertiary"], *plus, alpha=n.done))
 
     # Upright labels at the bar's ends: head left-aligned at its start, goal right-aligned at its end.
     ya = round(at(a - 11, 186)[1] / 2) * 2
@@ -386,7 +386,7 @@ def need_pixel(cfg: Config, m: Metric, lane: tuple[float, float], palette: list[
     parts.append(outlined(f"{key}_goal", t["muted"], goal(), alpha=f"{n.has} && !{n.done}"))
     check_x = f"{xb} - textLength({number(n.g)}) * {PX} - 20"
     check = image("px_icon_check_circle", (0, yb - 7, 14, 14), transform("x", check_x))
-    parts.append(outlined(f"{key}_reached", t["reward"], goal(), check, alpha=n.done))
+    parts.append(outlined(f"{key}_reached", t["tertiary"], goal(), check, alpha=n.done))
     return group(key, *parts)
 
 
@@ -476,7 +476,7 @@ def _utility_vector(s: Slot, kind: str, t: dict[str, str], origin: tuple[int, in
         transform("angle", f"{ai} + {180 if bottom else 0}"),
     ]
     icon = provider_icon((0, 0, icon_px, icon_px), *pos)
-    out.append(tinted(f"{s.name}_icon", t["icon"], icon))
+    out.append(tinted(f"{s.name}_icon", t["tertiary"], icon))
     return out
 
 
@@ -502,7 +502,7 @@ def _utility_pixel(s: Slot, kind: str, t: dict[str, str], origin: tuple[int, int
     pos = [transform("x", f"{cx - 7:g} + {ux} * {u}"), transform("y", f"{cy - 7:g} + {uy} * {u}")]
     icon = provider_icon((0, 0, 14, 14), *pos)
     icon.set("angle", str(angle))
-    out.append(outlined(f"{s.name}_icon", t["icon"], icon))
+    out.append(outlined(f"{s.name}_icon", t["tertiary"], icon))
     return out
 
 
@@ -512,7 +512,7 @@ def utility(i: int, s: Slot, pets: dict[str, list[str]], styles: list[str]) -> E
 
     def content(kind: str) -> ET.Element:
         def styled(palette: list[str]) -> ET.Element:
-            t = {k: tone(palette, k) for k in ("text", "icon")}
+            t = {k: tone(palette, k) for k in ("text", "tertiary")}
             draw = {"vector": _utility_vector, "pixel": _utility_pixel}
             return listing("style", {st: group(f"{s.name}_{st}", *draw[st](s, kind, t, (sx, sy)), box=(0, 0, sw, sh))
                                      for st in styles})  # fmt: skip

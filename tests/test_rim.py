@@ -72,13 +72,12 @@ def test_utility_slots_fit_the_face_and_the_slot_budget():
 def test_tones_keep_their_order_for_every_palette_colour(pet):
     for c in pet.PALETTE:
         t = Tones.of(c)
-        lum = {k: oklch(getattr(t, k))[0] for k in ("fill", "owe", "track", "ink", "text", "icon", "muted")}
+        lum = {k: oklch(getattr(t, k))[0] for k in ("fill", "owe", "track", "ink", "text", "muted")}
         assert lum["track"] < lum["owe"] < lum["fill"] < lum["ink"], c
-        assert lum["icon"] < lum["text"], c
         assert abs(oklch(t.fill)[2] - oklch(hx(c))[2]) < 3 or oklch(hx(c))[1] < 0.03, f"{c}: fill drifted off-hue"
 
 
-def test_reward_is_the_material_tertiary():
+def test_tertiary_turns_the_hue_60_degrees():
     for c in ("#ff9fb2", "#7bd389", "#9ad1f5"):
         hue = oklch(hx(c))[2]
-        assert abs((oklch(Tones.of(c).reward)[2] - hue - 60 + 180) % 360 - 180) < 4, c
+        assert abs((oklch(Tones.of(c).tertiary)[2] - hue - 60 + 180) % 360 - 180) < 4, c
