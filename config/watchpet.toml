@@ -1,0 +1,33 @@
+# Watch Pet tuning. Applied at build time (`watchpet build`); the watch has no numeric settings.
+
+[face]  # initial settings; change them on the watch in the face editor
+pet = "mochi"
+style = "vector"
+
+[day]
+wake = 5.0    # hour the "day" starts; before this the pet sleeps
+sleep = 22.0  # hour the day ends; after this the pet sleeps
+
+[layout]
+pet_scale = 1.45  # pet size relative to the design canvas
+pet_y = 236       # face y where the pet's design anchor lands
+
+[mood]
+exercise_hr = 110                    # bpm at or above which the pet is "exercising"
+milestones = [1.0, 1.25, 1.5, 2.0]   # celebrate tiers, as fractions of a metric's goal
+celebrate_window = 0.03              # celebrate while progress is within this fraction past a milestone
+
+# One table per metric. The pet's energy is the weighted mean of each available metric's level (0..4).
+#   source  "native:steps" or "fitbit:<calories|azm|floors|distance|steps>"
+#   mode    "pace" compares to where you should be by now; "progress" uses plain fraction of goal
+#   curve   pace curve: "waking" spreads the goal over [day]; "day" over 00:00-24:00
+#   bands   ratio cut points between levels 0|1|2|3|4
+#   grace   fraction of goal added to both sides of the pace ratio; calms early-day noise
+[metrics.calories]
+source = "fitbit:calories"
+mode = "pace"
+curve = "day"
+weight = 1.0
+bands = [0.75, 0.88, 1.0, 1.12]  # on pace (1.0) = level 3
+grace = 0.05
+celebrate = true
