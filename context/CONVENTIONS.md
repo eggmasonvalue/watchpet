@@ -6,7 +6,7 @@
 - Lint: `uv run ruff check .`
 - Format: `uv run ruff format .`
 - Test: `uv run pytest`
-- Lint the docs: `uv run pymarkdown scan AGENTS.md README.md context`
+- Lint the docs: `uv run pymarkdown scan AGENTS.md README.md context .pi/skills`
 - Review art: `uv run watchpet preview [--pet NAME]`, then read `build/preview/sheet.png`.
 - Verify on the watch: `uv run watchpet install`, then `uv run watchpet shot`.
 - Test other settings with `install --set key=value`; it reinstalls from scratch.

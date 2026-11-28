@@ -25,6 +25,7 @@ Where things live and how data flows. Code is the source of truth for behaviour.
 | `tools/fonts.py` | Prepares `face/res/font/` from upstream fonts (run by hand; output committed) |
 | `tools/glance.py` | Measures the runtime's CPU over one glance at the watch |
 | `tests/` | Mood logic via the mirror; pet contract |
+| `.pi/skills/pet-craft/` | Project skill for designing/reworking pets, celebrations and colorways |
 | `build/` | Generated: resources, APK, previews, screenshots (gitignored) |
 | `scratch/` | Gitignored scratchpad: probes, mockups, non-durable notes |
 

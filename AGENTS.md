@@ -20,6 +20,8 @@ behaviour.
 - Read [context/MAP.md](context/MAP.md) before changing the layout or data flow.
 - Read [context/DECISIONS.md](context/DECISIONS.md) before changing a recorded tradeoff.
 - Read [context/CONVENTIONS.md](context/CONVENTIONS.md) while coding.
+- Read [.pi/skills/pet-craft/SKILL.md](.pi/skills/pet-craft/SKILL.md) when adding or reworking
+  pets, celebrations or `PALETTE` colorways.
 - At task start, run `todo list`. Run `todo claim <id>` before editing an orchestrated todo.
 
 ## Write triggers
