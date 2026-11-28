@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, blush, body_lum, eyes, glints, glow, mouth
 
 NAME = "orbit"
 PALETTE = [
-    "#b388ff",
-    "#4cc9f0",
-    "#ffb238",
-    "#ff6fb5",
-    "#3ddbd9",
-    "#9fa8ff",
-    "#ff7a3d",
-    "#7bd389",
-    "#f6e27f",
-    "#c3b1f0",
+    ("#e8a852", "#fde68a"),  # Cassini Saturnian ochre-gold
+    ("#38bdf8", "#a5f3fc"),  # Voyager Uranus ice-giant cyan
+    ("#3b82f6", "#67e8f9"),  # Neptune supersonic cobalt
+    ("#e0633c", "#fbbf24"),  # Jovian Great-Red-Spot terracotta
+    ("#9b6bff", "#f472b6"),  # Hot-Jupiter exoplanet ultraviolet
+    ("#10b981", "#5eead4"),  # Aurora biosignature emerald
+    ("#ff4d79", "#fda4af"),  # Carina nebula rose-crimson
+    ("#eab308", "#38bdf8"),  # Titan hazed amber + methane blue
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

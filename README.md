@@ -77,7 +77,7 @@ To change settings on the watch, long-press the face and choose **Customize**.
 |---|---|
 | `uv run watchpet build` | Builds `build/watchpet.apk` |
 | `uv run watchpet install` | Builds, installs and activates the face |
-| `uv run watchpet preview [--pet NAME]` | Writes rim-composited sheet, clip GIFs and cheer GIFs to `build/preview/` |
+| `uv run watchpet preview [--pet NAME]` | Writes rim-composited sheet, palette grid and clip/cheer GIFs |
 | `uv run watchpet shot [name] [--tap X,Y]` | Saves a screenshot of the watch to `build/shots/` |
 | `uv run watchpet simulate 18.5 -m calories=1500/2746 --hr 80` | Prints which clip plays at that moment |
 
@@ -106,7 +106,7 @@ Sources: `native:steps` and `fitbit:{calories,azm,floors,distance,steps}`. A met
 Create one module in [`src/watchpet/pets/`](src/watchpet/pets) that defines:
 
 - `NAME`
-- `PALETTE`, a list of tint colours
+- `PALETTE`, a list of `"#rrggbb"` hexes or `("#skin", "#accent")` livery pairs
 - `draw(canvas, state)`
 
 The build picks it up automatically. Then:

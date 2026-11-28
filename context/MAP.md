@@ -13,13 +13,13 @@ Where things live and how data flows. Code is the source of truth for behaviour.
 | `src/watchpet/pets/` | One module per pet (`NAME`, `PALETTE`, `draw`), auto-discovered; `ROTATION` order |
 | `src/watchpet/render.py` | Clip catalogue; renders clips into cropped body/detail `Strip`s and ambient |
 | `src/watchpet/mood.py` | Config → WFF expressions (energy, branches); Python mirror `evaluate`/`select` |
-| `src/watchpet/tones.py` | Today's palette colour and the OKLCH tones derived from it, published once as references |
+| `src/watchpet/tones.py` | Colorways (`#hex` or `(skin, accent)`) → AMOLED OKLCH tones (`icon`, `reward`, etc.) |
 | `src/watchpet/rim.py` | Around the pet: need lanes, utility slots, clock, pixel sprites; both styles |
 | `src/watchpet/wff.py` | Small XML builders |
 | `src/watchpet/face.py` | Assembles `watchface.xml`: data slots, energy/day nodes, daily & pinned pet trees, utilities |
 | `src/watchpet/build.py` | Pipeline: render → resources → XML → validate → APK |
 | `src/watchpet/android.py` | Toolchain (aapt2, zipalign, apksigner, validator) and adb helpers |
-| `src/watchpet/preview.py` | Rim-composited contact sheet, clip GIFs and 4-up cheer loops |
+| `src/watchpet/preview.py` | Rim-composited contact sheet, colorway grid, clip GIFs and 4-up cheer loops |
 | `src/watchpet/cli.py` | `watchpet` command |
 | `face/` | Static Android bits: manifest, `watch_face_info.xml`, bundled fonts, their licences |
 | `tools/fonts.py` | Prepares `face/res/font/` from upstream fonts (run by hand; output committed) |

@@ -7,16 +7,14 @@ from ..parts import GOLD, WHITE, blush, body_lum, eyes, heart, mouth, ring_poly,
 
 NAME = "moka"
 PALETTE = [
-    "#cfd6e3",
-    "#97e2c4",
-    "#f6e27f",
-    "#ff7578",
-    "#9ad1f5",
-    "#f2a68d",
-    "#a8e6a1",
-    "#c3b1f0",
-    "#ff9f68",
-    "#ffd8a8",
+    ("#dce3ee", "#f59e0b"),  # Classic Bialetti aluminium + crema amber
+    ("#ef233c", "#fbbf24"),  # Napoli flame red enamel + brass
+    ("#10b981", "#fb923c"),  # Sicilian pistachio + terracotta
+    ("#3b82f6", "#fde68a"),  # Amalfi cobalt enamel + lemon cream
+    ("#f59e0b", "#ef4444"),  # Milanese saffron-ochre + Campari red
+    ("#2dd4bf", "#fbbf24"),  # Mid-century seafoam mint + brass
+    ("#fb7185", "#fde68a"),  # Bologna coral-rose + pannacotta
+    ("#a855f7", "#f9a8d4"),  # Lavender gelato enamel
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

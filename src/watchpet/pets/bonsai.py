@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, blush, body_lum, eyes, glow, mouth, shadow
 
 NAME = "bonsai"
 PALETTE = [
-    "#97e2c4",
-    "#7bd389",
-    "#a8e6a1",
-    "#ff9fb2",
-    "#ffc49b",
-    "#f6e27f",
-    "#ff8a5b",
-    "#ff6b6b",
-    "#c3b1f0",
-    "#8fd6e1",
+    ("#22c55e", "#86efac"),  # Midsummer shinryoku pine green
+    ("#ff6b9d", "#fde68a"),  # Somei-Yoshino sakura canopy
+    ("#ef233c", "#fb923c"),  # Autumn momiji maple crimson
+    ("#eab308", "#fef08a"),  # Golden icho ginkgo canopy
+    ("#10b981", "#6ee7b7"),  # Kokedera moss-garden jade
+    ("#f97316", "#fde047"),  # Late-October persimmon blaze
+    ("#a855f7", "#f5d0fe"),  # Spring fuji wisteria cascade
+    ("#38bdf8", "#e0f2fe"),  # First-frost rime-ice blue pine
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

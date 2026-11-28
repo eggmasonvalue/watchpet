@@ -11,7 +11,7 @@ from .canvas import DESIGN, RGB
 from .config import load
 from .pets import discover
 from .render import FPS, Rendered
-from .tones import Tones
+from .tones import Colorway, Tones, skin_hex
 
 CELL = 228
 SS = 4
@@ -148,7 +148,7 @@ def _rim_vector(t: Tones, frac: float, pace: float, clock_s: str, hr_s: str, amb
         ico = rim.glyph(rim.icon_name(m))
         head = [(ico, f_ico, t.fill), (f" {val_s}", f_num, t.fill)]
         tail = (
-            [(rim.glyph("check_circle"), f_chk, t.tertiary), (f" {goal_s}", f_goal, t.tertiary)]
+            [(rim.glyph("check_circle"), f_chk, t.reward), (f" {goal_s}", f_goal, t.reward)]
             if done
             else [(goal_s, f_goal, t.muted)]
         )
@@ -164,7 +164,7 @@ def _rim_vector(t: Tones, frac: float, pace: float, clock_s: str, hr_s: str, amb
             _draw_arc(d, along(frac), along(pace), rim.R, rim.BAR, t.owe)
         _draw_arc(d, b0, along(frac), rim.R, rim.BAR, t.fill)
         if frac > 1.02:
-            _draw_arc(d, b0, along(frac - 1.0), rim.R, 6, t.tertiary)
+            _draw_arc(d, b0, along(frac - 1.0), rim.R, 6, t.reward)
         if m.mode == "pace" and pace < frac < 1.0:
             na = math.radians(along(pace))
             c = DESIGN * SS / 2
@@ -181,13 +181,13 @@ def _rim_vector(t: Tones, frac: float, pace: float, clock_s: str, hr_s: str, amb
     samples = _util_samples(hr_s)
     for s in rim.SLOTS:
         bottom = 90 < s.angle < 270
-        segs = [("• ", f_goal, t.tertiary), (samples[s.name], f_util, t.text)]
+        segs = [("• ", f_goal, t.icon), (samples[s.name], f_util, t.text)]
         start = s.angle - (-1 if bottom else 1) * _span_deg(segs) / 2
         _curve_segs(im, start, segs, rim.R, bottom=bottom)
 
     out = im.resize((DESIGN, DESIGN), Image.Resampling.BOX)
     if done:
-        sp = _tint_rgba(rim.sparkle(), t.tertiary)
+        sp = _tint_rgba(rim.sparkle(), t.reward)
         sp_sm = sp.resize((14, 14), Image.Resampling.LANCZOS)
         for _m, (a, b) in zip(cfg.metrics, rim.lanes(len(cfg.metrics), rim.NEED_ARC), strict=True):
             for i, f in enumerate((0.14, 0.38, 0.62, 0.86)):
@@ -216,7 +216,7 @@ def _rim_pixel(t: Tones, frac: float, pace: float, clock_s: str, hr_s: str, ambi
     cfg = load()
     val_s, goal_s = f"{round(GOAL_DEMO * frac):,}", f"{GOAL_DEMO:,}"
     done = frac >= 1.0
-    px_sp = _tint_rgba(rim.pixel_sparkle(), t.tertiary)
+    px_sp = _tint_rgba(rim.pixel_sparkle(), t.reward)
 
     for m, (a, b) in zip(cfg.metrics, rim.lanes(len(cfg.metrics), rim.PIXEL_NEED_ARC), strict=True):
         count = rim.cell_count(a, b)
@@ -231,7 +231,7 @@ def _rim_pixel(t: Tones, frac: float, pace: float, clock_s: str, hr_s: str, ambi
                 out.alpha_composite(_tint_rgba(cell.image, t.fill), cell.box[:2])
         for k, core in enumerate(bar.cores):
             if (frac - 1.0) * count >= k + 0.5:
-                out.alpha_composite(_tint_rgba(core.image, t.tertiary), core.box[:2])
+                out.alpha_composite(_tint_rgba(core.image, t.reward), core.box[:2])
         if m.mode == "pace" and pace < frac < 1.0:
             at_pace = int(min(0.999, max(0.0, pace)) * count)
             if frac * count >= at_pace + 0.5:
@@ -254,18 +254,18 @@ def _rim_pixel(t: Tones, frac: float, pace: float, clock_s: str, hr_s: str, ambi
         vt = _px_text_tile(val_s, rim.PX, t.fill)
         _paste_outlined(out, vt, xa + 20, ya - vt.height // 2)
 
-        gt_col = t.tertiary if done else t.muted
+        gt_col = t.reward if done else t.muted
         gt = _px_text_tile(goal_s, rim.PX, gt_col)
         _paste_outlined(out, gt, xb - gt.width, yb - gt.height // 2)
         if done:
-            chk = _tint_rgba(rim.pixel_icon("check_circle"), t.tertiary)
+            chk = _tint_rgba(rim.pixel_icon("check_circle"), t.reward)
             _paste_outlined(out, chk, xb - gt.width - 20, yb - 7)
 
     samples = _util_samples(hr_s)
     for s in rim.SLOTS:
         side, cx, cy = s.pixel
         val = samples[s.name][: s.chars]
-        ico = _tint_rgba(_slot_px_icon(s.name), t.tertiary)
+        ico = _tint_rgba(_slot_px_icon(s.name), t.icon)
         txt = _px_text_tile(val, rim.PX, t.text)
         strip = Image.new("RGBA", (14 + 6 + txt.width, 16), (0, 0, 0, 0))
         strip.alpha_composite(ico, (0, 1))
@@ -279,7 +279,7 @@ def _rim_pixel(t: Tones, frac: float, pace: float, clock_s: str, hr_s: str, ambi
 
 
 @cache
-def _rim_overlay(style: str, tint: str, clip_name: str) -> Image.Image:
+def _rim_overlay(style: str, tint: Colorway, clip_name: str) -> Image.Image:
     cfg = load()
     frac, pace, clock_s, hr_s = _scenario(clip_name, cfg.milestones)
     tones = Tones.of(tint)
@@ -291,7 +291,7 @@ def _rim_overlay(style: str, tint: str, clip_name: str) -> Image.Image:
     )
 
 
-def _round_watch(pet_rgba: Image.Image, style: str, tint: str, clip_name: str) -> Image.Image:
+def _round_watch(pet_rgba: Image.Image, style: str, tint: Colorway, clip_name: str) -> Image.Image:
     im = Image.new("RGBA", (DESIGN, DESIGN), (0, 0, 0, 255))
     im.alpha_composite(pet_rgba)
     im.alpha_composite(_rim_overlay(style, tint, clip_name))
@@ -302,11 +302,11 @@ def _round_watch(pet_rgba: Image.Image, style: str, tint: str, clip_name: str) -
     return out
 
 
-def _face(r: Rendered, i: int, style: str, tint: str) -> Image.Image:
-    return _round_watch(r.composite(i, tint), style, tint, r.clip.name)
+def _face(r: Rendered, i: int, style: str, tint: Colorway) -> Image.Image:
+    return _round_watch(r.composite(i, skin_hex(tint)), style, tint, r.clip.name)
 
 
-def _cheers_gif(clips: list[Rendered], style: str, tint: str, out_path: Path) -> Path | None:
+def _cheers_gif(clips: list[Rendered], style: str, tint: Colorway, out_path: Path) -> Path | None:
     cheers = sorted([r for r in clips if r.clip.state.kind == "celebrate"], key=lambda r: r.clip.state.tier)
     if not cheers:
         return None
@@ -332,6 +332,31 @@ def _cheers_gif(clips: list[Rendered], style: str, tint: str, out_path: Path) ->
     return out_path
 
 
+def _palettes_sheet(renders, pets, out_path: Path) -> Path:
+    """Grid of every rendered pet across all of its colorways so palettes can be reviewed at a glance."""
+    pet_names = list(dict.fromkeys(pet for pet, _ in renders))
+    max_cols = max(len(pets[p].PALETTE) for p in pet_names)
+    cell, top_lbl = 188, 22
+    sheet = Image.new("RGBA", (128 + max_cols * cell, 16 + len(pet_names) * (cell + top_lbl)), (24, 24, 30, 255))
+    d = ImageDraw.Draw(sheet)
+    font, sub_font = _font("fredoka", 18), _font("fredoka", 12)
+    for row_i, pet in enumerate(pet_names):
+        style = "vector" if (pet, "vector") in renders else next(s for p, s in renders if p == pet)
+        clips, _ = renders[pet, style]
+        r = next((c for c in clips if c.clip.name == "idle3"), clips[0])
+        resamp = Image.Resampling.NEAREST if style == "pixel" else Image.Resampling.LANCZOS
+        y = 12 + row_i * (cell + top_lbl)
+        d.text((14, y + top_lbl + cell // 2), pet, font=font, fill="white", anchor="lm")
+        for col_i, cw in enumerate(pets[pet].PALETTE):
+            x = 128 + col_i * cell
+            lbl = cw if isinstance(cw, str) else f"{cw[0]} · {cw[1]}"
+            d.text((x + cell // 2, y + 11), lbl, font=sub_font, fill=(195, 200, 214, 255), anchor="mm")
+            wf = _face(r, len(r) // 3, style, cw).resize((cell - 8, cell - 8), resamp)
+            sheet.alpha_composite(wf, (x + 4, y + top_lbl + 2))
+    sheet.save(out_path)
+    return out_path
+
+
 def write(renders, out: Path) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     pets = discover()
@@ -346,9 +371,10 @@ def write(renders, out: Path) -> list[Path]:
     for i, (pet, style) in enumerate(rows):
         clips, (amb, amb_box) = renders[pet, style]
         tint = pets[pet].PALETTE[i % len(pets[pet].PALETTE)]
+        tint_lbl = tint if isinstance(tint, str) else f"{tint[0]} + {tint[1]}"
         resamp = Image.Resampling.NEAREST if style == "pixel" else Image.Resampling.LANCZOS
         y = 34 + i * CELL
-        d.text((12, y + CELL / 2), f"{pet}\n{style}\n{tint}", font=font, fill="white", anchor="lm")
+        d.text((12, y + CELL / 2), f"{pet}\n{style}\n{tint_lbl}", font=font, fill="white", anchor="lm")
         for j, r in enumerate(clips):
             cell_im = _face(r, len(r) // 3, style, tint).resize((CELL - 8, CELL - 8), resamp)
             sheet.alpha_composite(cell_im, (160 + j * CELL + 4, y + 4))
@@ -364,4 +390,5 @@ def write(renders, out: Path) -> list[Path]:
         if cheers_path := _cheers_gif(clips, style, tint, out / f"{pet}_cheers_{style}.gif"):
             written.append(cheers_path)
     sheet.save(out / "sheet.png")
-    return [out / "sheet.png", *written]
+    pals = _palettes_sheet(renders, pets, out / "palettes.png")
+    return [out / "sheet.png", pals, *written]

@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, body_lum, chequered_flag, firework, shadow
 
 NAME = "lean"
 PALETTE = [
-    "#ff5e5b",
-    "#4cc9f0",
-    "#ff8733",
-    "#ff6fb5",
-    "#95e858",
-    "#b388ff",
-    "#f6e27f",
-    "#8fd6e1",
-    "#cfd6e3",
-    "#3ddbd9",
+    ("#ef233c", "#f8fafc"),  # Borgo Panigale Ducati red + Corse white
+    ("#2563eb", "#38bdf8"),  # Iwata factory racing blue + cyan
+    ("#ff6b1a", "#ffd166"),  # Repsol / Mattighofen orange + gold
+    ("#2dd4bf", "#f43f5e"),  # Leopard / Aprilia turquoise + corsa rose
+    ("#eab308", "#38bdf8"),  # Tavullia fluoro yellow + electric blue
+    ("#8b5cf6", "#f43f8e"),  # Pramac ultraviolet + magenta
+    ("#10b981", "#bef264"),  # Akashi racing emerald-lime
+    ("#e2e8f0", "#ef233c"),  # Suzuka 8-Hour pearl silver + red
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

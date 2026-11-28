@@ -16,7 +16,7 @@ from . import mood, rim
 from .config import Config
 from .pets import rotation_order
 from .render import Rendered, Strip
-from .tones import cycle_len, references, today, tone
+from .tones import Colorway, cycle_len, references, today, tone
 from .wff import W, ambient_hidden, compute, condition, el, group, listing, transform
 
 DAILY = "daily"
@@ -159,7 +159,7 @@ def daily_tree(cfg: Config, ordered: list["PetBuild"], style: str) -> ET.Element
 @dataclass(frozen=True)
 class PetBuild:
     name: str
-    palette: list[str]
+    palette: list[Colorway]
     styles: dict[str, StyleBuild]
 
 

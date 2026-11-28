@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, blush, body_lum, eyes, mouth, note, ring_p
 
 NAME = "spin"
 PALETTE = [
-    "#4cc9f0",
-    "#ff6fb5",
-    "#c6f432",
-    "#b388ff",
-    "#ffb238",
-    "#3ddbd9",
-    "#ff5e5b",
-    "#9fa8ff",
-    "#7bd389",
-    "#ff9fb2",
+    ("#ef233c", "#ffd166"),  # 180g translucent ruby pressing + gold label
+    ("#2ec4ff", "#f472b6"),  # City-pop electric blue + neon pink
+    ("#eab308", "#ef4444"),  # Sun Records amber-gold wax
+    ("#10b981", "#a3e635"),  # Acid-jazz emerald vinyl
+    ("#9b6bff", "#22d3ee"),  # Synthwave purple wax + cyan strobe
+    ("#ff6b2b", "#fde047"),  # 70s funk sunset-orange pressing
+    ("#ff4d94", "#fde68a"),  # Shibuya-kei hot-pink 12-inch
+    ("#dce3ee", "#2ec4ff"),  # SL-1200 brushed aluminium + strobe blue
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

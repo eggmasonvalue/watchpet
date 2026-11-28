@@ -1,24 +1,34 @@
-"""Today's colour, in tones.
+"""Today's colorway, in AMOLED-calibrated OKLCH tones.
 
-Each waking day (rolling over at ``cfg.wake``) the pet takes one palette colour, and in ``daily`` mode
-the face also steps to the next pet in ``pets.ROTATION``. A coprime stride ensures every pet visits its
-entire palette across rotation cycles while never repeating a colour on consecutive pinned days.
+Each waking day (rolling over at ``cfg.wake``) the pet takes one palette colorway — either a single hex
+``"#ff7a29"`` or an explicit ``(skin, accent)`` livery pair ``("#dce3ee", "#00d2be")`` — and in ``daily``
+mode the face also steps to the next pet in ``pets.ROTATION`` via a coprime stride.
 
-Everything around the pet is drawn in OKLCH tones of today's hue:
+Tones preserve each hue's natural sRGB gamut cusp (so reds stay crimson and blues stay electric rather
+than bleaching to pastel), promote ``accent`` onto the rim when ``skin`` is metallic/neutral, keep utility
+icons calm, and reserve ``reward`` exclusively for earned 100%+ goal moments:
 
-    skin   the pet's body (today's colour)  ink       clock
-    fill   need bar and need number        text      utility values
-    owe    the stretch you're behind by     tertiary  utility icons; goal reached, second lap, sparkles
-    track  empty bar                        muted     goal not yet reached
+    skin    the pet's body (multiply tint)   ink     clock
+    fill    need bar and active number       text    utility values
+    owe     stretch owed when behind pace    icon    utility complication icons
+    track   empty need bar                   muted   unreached goal / no-data
+    reward  100% checkmark, sparkles & 2nd lap (Championship Gold, or Diamond Ice on gold bars)
 """
 
 import math
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from dataclasses import dataclass, fields
 
 from . import mood
 from .canvas import RGB, hx
 from .wff import compute
+
+Colorway = str | tuple[str, str]
+
+
+def skin_hex(entry: Colorway) -> str:
+    return entry if isinstance(entry, str) else entry[0]
 
 
 def _lin(c: float) -> float:
@@ -69,30 +79,52 @@ class Tones:
     ink: RGB
     text: RGB
     muted: RGB
-    tertiary: RGB
+    icon: RGB
+    reward: RGB
 
     @classmethod
-    def of(cls, tint: str) -> "Tones":
-        lum, chroma, hue = oklch(hx(tint))
-        chroma = max(chroma, 0.07)
-        fill = from_oklch(max(lum, 0.8), chroma, hue)
-        track = from_oklch(0.27, chroma * 0.5, hue)
+    def of(cls, entry: Colorway) -> "Tones":
+        s_hex, a_hex = (entry, None) if isinstance(entry, str) else entry
+        skin_rgb = hx(s_hex)
+        s_lum, s_chr, s_hue = oklch(skin_rgb)
+        # Neutral/metallic bodies (silver, ivory, chalk) promote their livery accent onto the rim.
+        p_lum, p_chr, p_hue = oklch(hx(a_hex)) if (s_chr < 0.045 and a_hex) else (s_lum, s_chr, s_hue)
+
+        # Keep hues near their natural sRGB vibrancy peak instead of forcing pastel L >= 0.80.
+        fill = from_oklch(min(max(p_lum, 0.65), 0.89), max(p_chr, 0.09 if p_chr >= 0.03 else p_chr), p_hue)
+        f_lum, f_chr, _ = oklch(fill)
+        track = from_oklch(0.25, p_chr * 0.45, p_hue)
+        owe = from_oklch((0.25 + f_lum) * 0.50, f_chr * 0.62, p_hue)
+
+        if a_hex and s_chr >= 0.045:
+            a_lum, a_chr, a_hue = oklch(hx(a_hex))
+            icon = (
+                from_oklch(min(max(a_lum, 0.78), 0.88), a_chr, a_hue)
+                if a_chr < 0.045
+                else from_oklch(min(max(a_lum, 0.74), 0.86), min(max(a_chr, 0.08), 0.15), a_hue)
+            )
+        else:
+            icon = from_oklch(min(max(f_lum, 0.76), 0.85), min(f_chr * 0.72, 0.12), p_hue)
+
+        near_gold = p_chr >= 0.05 and abs((p_hue - 88.0 + 180.0) % 360.0 - 180.0) < 32.0
+        reward = from_oklch(0.87, 0.135, 208.0) if near_gold else from_oklch(0.88, 0.155, 88.0)
         return cls(
-            skin=hx(tint),
+            skin=skin_rgb,
             fill=fill,
-            owe=tuple(round((a + b) / 2) for a, b in zip(track, fill, strict=True)),  # type: ignore[arg-type]
+            owe=owe,
             track=track,
-            ink=from_oklch(0.97, 0.025, hue),
-            text=from_oklch(0.92, chroma * 0.35, hue),
-            muted=from_oklch(0.62, chroma * 0.4, hue),
-            tertiary=from_oklch(0.86, max(chroma, 0.1), (hue + 60) % 360),
+            ink=from_oklch(0.965, min(p_chr * 0.18, 0.022), p_hue),
+            text=from_oklch(0.92, min(p_chr * 0.28, 0.038), p_hue),
+            muted=from_oklch(0.58, min(p_chr * 0.35, 0.055), p_hue),
+            icon=icon,
+            reward=reward,
         )
 
 
 TONES = [f.name for f in fields(Tones)]
 
 
-def cycle_len(pets: dict[str, list[str]]) -> int:
+def cycle_len(pets: dict[str, Sequence[Colorway]]) -> int:
     """Full period (in days) across pet rotation and all palettes."""
     return max(1, len(pets)) * math.lcm(*(len(pal) for pal in pets.values()))
 
@@ -124,7 +156,7 @@ def pick(colors: list[RGB], idx_expr: str | None = None) -> str:
     return f"colorRgb({chan[0]}, {chan[1]}, {chan[2]})"
 
 
-def references(pets: dict[str, list[str]], order: list[str] | None = None) -> list[ET.Element]:
+def references(pets: dict[str, Sequence[Colorway]], order: list[str] | None = None) -> list[ET.Element]:
     """Hidden nodes that compute every pet's (and daily mode's) tones for today, once."""
     n_pets = max(1, len(pets))
     out = [

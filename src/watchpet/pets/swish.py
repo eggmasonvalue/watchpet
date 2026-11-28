@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, blush, body_lum, eyes, glints, mouth, shad
 
 NAME = "swish"
 PALETTE = [
-    "#ff7a3d",
-    "#ff9248",
-    "#f6c85f",
-    "#e59866",
-    "#ff5e5b",
-    "#4cc9f0",
-    "#7bd389",
-    "#b388ff",
-    "#ff8fab",
-    "#cfd6e3",
+    ("#e86a24", "#fbbf24"),  # Classic game-ball leather + hardwood gold
+    ("#f5b700", "#a855f7"),  # Showtime gold + Forum violet
+    ("#ef233c", "#f1f5f9"),  # Windy City crimson + court ice
+    ("#10b981", "#fde68a"),  # Parquet emerald + warm cream
+    ("#22d3ee", "#fb7185"),  # South-Beach neon cyan + sunset pink
+    ("#3b82f6", "#ff7a1a"),  # Rucker Park / MSG royal blue + orange
+    ("#8b5cf6", "#2dd4bf"),  # 90s Buzz City purple + Hornets teal
+    ("#f43f5e", "#38bdf8"),  # All-Star money-ball crimson + sky blue
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

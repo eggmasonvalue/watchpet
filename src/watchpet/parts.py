@@ -1,7 +1,6 @@
 """Reusable features any pet can compose: faces, particles, props."""
 
 import math
-import random
 
 from .canvas import TAU, Body, Canvas, Color, State, hx, lerp
 
@@ -9,7 +8,6 @@ INK = hx("#26232e")
 WHITE = (255, 255, 255)
 BLUSH = hx("#ff8fab")
 GOLD = hx("#ffd166")
-CONFETTI = [hx("#ffd166"), hx("#ff8fab"), hx("#8ecae6"), hx("#b8f2e6"), hx("#cdb4db")]
 
 
 def eyes(c: Canvas, s: State, cx: float, cy: float, sep: float, size: float, lid: Color) -> None:
@@ -81,47 +79,6 @@ def glints(c: Canvas, s: State, cx: float, cy: float, rx: float, ry: float) -> N
     for i, (dx, dy) in enumerate([(1.15, -0.9), (-1.2, -0.5), (0.9, 0.2)]):
         tw = 0.5 + 0.5 * math.sin(TAU * (s.t + i / 3))
         sparkle(c, cx + rx * dx, cy + ry * dy, 3 + 6 * tw, WHITE)
-
-
-def confetti(c: Canvas, s: State, cx: float, cy: float, n: int, spread: float = 1.0) -> None:
-    rng = random.Random(7)
-    for _ in range(n):
-        a = rng.uniform(0, TAU) + s.t * TAU * 0.15
-        r = rng.uniform(100, 160) * spread
-        x = cx + r * math.cos(a)
-        y = cy + r * 0.8 * math.sin(a) + ((s.t + rng.random()) % 1) * 30
-        size, col = rng.uniform(4, 7), rng.choice(CONFETTI)
-        if rng.random() < 0.4:
-            sparkle(c, x, y, size * 1.6, col)
-        else:
-            c.ellipse(x, y, size * 0.7, size * 0.7, col)
-
-
-def aura(c: Canvas, s: State, cx: float, cy: float, r: float) -> None:
-    """Pulsing golden rays for top-tier celebrations."""
-    for i in range(12):
-        a = i / 12 * TAU + s.t * TAU / 12
-        r0, r1 = r * 1.05, r * (1.3 + 0.12 * math.sin(TAU * (s.t * 2 + i / 4)))
-        w = 0.06
-        c.poly(
-            [
-                (cx + r0 * math.cos(a - w), cy + r0 * math.sin(a - w)),
-                (cx + r1 * math.cos(a), cy + r1 * math.sin(a)),
-                (cx + r0 * math.cos(a + w), cy + r0 * math.sin(a + w)),
-            ],
-            GOLD,
-        )
-
-
-def crown(c: Canvas, x: float, y: float, w: float) -> None:
-    """A small crown sitting with its base centred at (x, y)."""
-    h = w * 0.6
-    pts = [(x - w / 2, y), (x - w / 2, y - h), (x - w / 4, y - h * 0.55), (x, y - h * 1.1), (x + w / 4, y - h * 0.55)]
-    pts += [(x + w / 2, y - h), (x + w / 2, y)]
-    if c.outline:
-        c.poly([(px + (c.stroke if px > x else -c.stroke), py - c.stroke) for px, py in pts], INK)
-    c.poly(pts, GOLD)
-    c.ellipse(x, y - h * 1.1, w * 0.08, w * 0.08, hx("#ff6f91"))
 
 
 def heart(c: Canvas, x: float, y: float, r: float, col: Color = BLUSH) -> None:

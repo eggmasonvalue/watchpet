@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, body_lum, chequered_flag, firework, shadow
 
 NAME = "apex"
 PALETTE = [
-    "#ff8733",
-    "#ff5e5b",
-    "#52d68a",
-    "#cfd6e3",
-    "#4cc9f0",
-    "#3ddbd9",
-    "#f6d860",
-    "#ff9fb2",
-    "#8fd6e1",
-    "#b388ff",
+    ("#ef233c", "#ffd166"),  # Scuderia Rosso Corsa + Modena yellow
+    ("#ff7a1a", "#38bdf8"),  # Papaya orange + Gulf cyan
+    ("#dce3ee", "#00d2be"),  # Silver Arrow + Petronas emerald-teal
+    ("#00a878", "#b5f44a"),  # British Racing Green + AMR lime
+    ("#2d7ff9", "#ffb703"),  # Milton Keynes cobalt + turbo gold
+    ("#ff4d94", "#38bdf8"),  # Alpine rose-magenta + aero blue
+    ("#f5c438", "#ef233c"),  # Senna / Lotus yellow + crimson
+    ("#7c5cff", "#2ec4ff"),  # Night-GP ultraviolet + telemetry cyan
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

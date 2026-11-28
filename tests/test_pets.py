@@ -19,10 +19,15 @@ PETS = discover()
 CASES = [(p, s, c) for p in PETS for s in STYLES for c in CLIPS]
 
 
+def _valid_hex(s: object) -> bool:
+    return isinstance(s, str) and len(s) == 7 and s.startswith("#")
+
+
 def test_pets_declare_a_palette():
     for name, pet in PETS.items():
         assert len(pet.PALETTE) >= 2, name
-        assert all(len(c) == 7 and c.startswith("#") for c in pet.PALETTE), name
+        for c in pet.PALETTE:
+            assert _valid_hex(c) or (isinstance(c, tuple) and len(c) == 2 and all(_valid_hex(x) for x in c)), name
 
 
 @pytest.mark.parametrize(("pet", "style", "clip"), CASES, ids=lambda v: getattr(v, "name", v))
@@ -33,14 +38,10 @@ def test_clip_renders_on_both_layers_within_stage_bounds(pet, style, clip):
         detail = frame(PETS[pet], style, st, "detail", PLACE)
         assert body.getbbox(), f"body layer is empty at t={t}"
         assert detail.getbbox(), f"detail layer is empty at t={t}"
-        x0, y0, x1, y1 = body.getbbox()
-        assert x0 >= 20 and y0 >= 36 and x1 <= DESIGN - 20 and y1 <= 388, (
-            f"body box {(x0, y0, x1, y1)} at t={t} crowds the rim or clock"
-        )
-        if pet not in ("mochi", "ember"):
-            dx0, dy0, dx1, dy1 = detail.getbbox()
-            assert dx0 >= 20 and dy0 >= 36 and dx1 <= DESIGN - 20 and dy1 <= 388, (
-                f"detail box {(dx0, dy0, dx1, dy1)} at t={t} crowds the rim or clock"
+        for kind, box in (("body", body.getbbox()), ("detail", detail.getbbox())):
+            x0, y0, x1, y1 = box
+            assert x0 >= 20 and y0 >= 36 and x1 <= DESIGN - 20 and y1 <= 388, (
+                f"{kind} box {(x0, y0, x1, y1)} at t={t} crowds the rim or clock"
             )
 
 

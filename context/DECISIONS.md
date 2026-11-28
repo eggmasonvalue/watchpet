@@ -128,14 +128,13 @@ Decision:
   system's status icons may overlap it.
 - **Utilities:** six user complications hug the rim as an icon plus a value. They are not
   gauges, and they have sensible system defaults.
-- **Colour:** everything is drawn in OKLCH tones of the day's pet colour, plus one Material 3
-  tertiary (hue + 60°) for utility icons and earned moments (goal reached, second lap,
-  sparkles). Wear OS themes the system from the face's colours, so the face is the source and
-  can't read a system palette. Compared with true M3 schemes (2025 watch spec): their primary
-  turns the pet's colour into a standard pastel and their tracks are grey, so the rim stops
-  matching the pet; their tertiary varies from a gentle hue shift (TonalSpot) to a near-opposite
-  colour (Expressive). Ours keeps the pet's own saturation, which is what M3's Fidelity scheme
-  does.
+- **Colour:** each palette entry is either a `"#rrggbb"` hex or a `(skin, accent)` colorway pair.
+  `Tones.of` keeps hues near their natural sRGB vibrancy peak on `#000000` AMOLED (`L >= 0.65` so
+  reds and cobalts stay vivid instead of bleaching to pastel), promotes `accent` onto the rim when
+  `skin` is metallic/neutral, draws utility icons in a calm companion `icon` tone, and reserves a
+  dedicated `reward` tone (Championship Gold, or Diamond Ice on gold bars) exclusively for earned
+  `100%+` moments (checkmark, sparkles, second lap). Wear OS themes the system from the face's
+  colours, so the face is the source and can't read a system palette.
 - **Layering:** need lanes are drawn above the tap reaction, so its glow never veils the rim.
 - **Size:** the pet's peak states (Ember's big flame, Mochi's goal jump) reach the top arc at 1.6,
   so the pet doesn't grow further; spare room at the bottom moves it down instead.
@@ -154,6 +153,9 @@ Tradeoff:
   - text stacked under arcs (thins them);
   - number-free gauges;
   - a white pace tick (it repeated the owed stretch's edge);
+  - forcing `fill` to `L >= 0.80` (bleached crimsons and oranges to pastel salmon) and blind
+    `hue + 60°` tertiary on utility icons (produced yellow-green mud on oranges, pink on silvers,
+    and stole the `100%` reward colour);
   - Google's stock rim lanes as-is.
 - **Icon placement:** a provider's icon can't be inlined in text, because `InlineImage` takes
   only bundled resources. Icon positions are computed from `textLength`: exact for digits,
@@ -208,14 +210,14 @@ Decision:
   and advance at `cfg.wake` (`05:00`).
 - Step palette index by `(day + stride * floor(day / n_pets)) % n_colors` where
   `gcd(n_pets + stride, n_colors) == 1` and `(1 + stride) % n_colors != 0`, so rotated pets visit
-  every palette entry (avoiding `gcd(14, 10) = 2` locking out half the colours) and pinned pets
-  still change colour every day.
+  every palette entry (`14 × 8 = 112` `(pet, colorway)` pairs) and pinned pets still change colour
+  every day.
 - Share one `daily_<tone>` rim (`needs`, `clock`, `utility`) across a 14-way `<Condition>` on the
   existing WebP resources (`+30 KB` APK; measured `79.6 MB` active PSS on Pixel Watch 3).
 
 Tradeoff:
 
-- `watchface.xml` grows by about 1.1 MB for the `daily` condition branches and 140-slot tone table.
+- `watchface.xml` grows by about 1.0 MB for the `daily` condition branches and 112-slot tone table.
 - Rotation order is a deterministic curated ring (`pets.ROTATION`), not random, because WFF has no
   persistent state.
 

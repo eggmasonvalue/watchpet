@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, body_lum, eyes, glow, mouth, shadow, shape
 
 NAME = "drip"
 PALETTE = [
-    "#ff6fb5",
-    "#4cc9f0",
-    "#ffb238",
-    "#b388ff",
-    "#7bd389",
-    "#ff7a3d",
-    "#3ddbd9",
-    "#ff5e5b",
-    "#c6f432",
-    "#9fa8ff",
+    ("#ff3b6b", "#ffb703"),  # Astro magenta-red wax + amber lamp glow
+    ("#ff7a1a", "#ff3b6b"),  # 70s tangerine lava + sunset pink
+    ("#a855f7", "#22d3ee"),  # Blacklight ultraviolet + electric cyan
+    ("#22d3ee", "#a3e635"),  # Submarine aqua + volt slime
+    ("#84cc16", "#22d3ee"),  # Acid-lime wax + deep teal
+    ("#eab308", "#fb7185"),  # Groovy honey-gold + rose
+    ("#3b82f6", "#c084fc"),  # Deep-space cobalt + nebula violet
+    ("#10b981", "#fde047"),  # Emerald plasma + lemon
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

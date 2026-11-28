@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, blush, body_lum, eyes, mouth, shape, spark
 
 NAME = "beacon"
 PALETTE = [
-    "#ff6b6b",
-    "#4cc9f0",
-    "#f6dc7a",
-    "#7bd389",
-    "#ff9f68",
-    "#9ad1f5",
-    "#ff8fab",
-    "#3ddbd9",
-    "#b5c7ff",
-    "#a8e6a1",
+    ("#ef233c", "#ffd166"),  # Signal lighthouse red + Fresnel gold
+    ("#e2e8f0", "#ef233c"),  # Portland Head whitewash + Trinity red
+    ("#2ec4ff", "#ffd166"),  # North Atlantic horizon blue + beacon gold
+    ("#f59e0b", "#38bdf8"),  # Amber fog-horn + sea spray
+    ("#10b981", "#fde68a"),  # Starboard harbour sea-glass emerald
+    ("#3b82f6", "#fbbf24"),  # Breton marine cobalt + brass
+    ("#fb7185", "#fde68a"),  # Dusk sunset coral + lantern
+    ("#2dd4bf", "#bae6fd"),  # Nordic fjord turquoise
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

@@ -7,16 +7,14 @@ from ..parts import GOLD, INK, WHITE, blush, body_lum, eyes, mouth, ring_poly, s
 
 NAME = "redline"
 PALETTE = [
-    "#4cc9f0",
-    "#ff5e5b",
-    "#ffb238",
-    "#7bd389",
-    "#b388ff",
-    "#cfd6e3",
-    "#ff8733",
-    "#9fa8ff",
-    "#ff6fb5",
-    "#3ddbd9",
+    ("#ef233c", "#ffd166"),  # Maranello redline + Giallo dial
+    ("#f5b700", "#ef233c"),  # GT3 Giallo Modena + red needle
+    ("#2ec4ff", "#ff6b2b"),  # Gulf telemetry blue + boost orange
+    ("#10b981", "#ffd166"),  # Classic racing green + brass bezel
+    ("#ff6b1a", "#2ec4ff"),  # Track papaya + shift-light cyan
+    ("#9b6bff", "#ff4d94"),  # Midnight Wangan titanium-violet + rose
+    ("#dce3ee", "#ef233c"),  # Stuttgart brushed aluminium + Guards red
+    ("#22d3ee", "#a3e635"),  # Hybrid KERS cyan + volt lime
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

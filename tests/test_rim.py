@@ -69,18 +69,27 @@ def test_utility_slots_fit_the_face_and_the_slot_budget():
 
 
 @pytest.mark.parametrize("pet", discover().values(), ids=lambda p: p.NAME)
-def test_tones_keep_their_order_for_every_palette_colour(pet):
+def test_tones_keep_their_order_and_hue_fidelity_for_every_colorway(pet):
     for c in pet.PALETTE:
         t = Tones.of(c)
         lum = {k: oklch(getattr(t, k))[0] for k in ("fill", "owe", "track", "ink", "text", "muted")}
         assert lum["track"] < lum["owe"] < lum["fill"] < lum["ink"], c
-        assert abs(oklch(t.fill)[2] - oklch(hx(c))[2]) < 3 or oklch(hx(c))[1] < 0.03, f"{c}: fill drifted off-hue"
+        s_hex, a_hex = (c, None) if isinstance(c, str) else c
+        s_chr = oklch(hx(s_hex))[1]
+        ref_hex = a_hex if (s_chr < 0.045 and a_hex) else s_hex
+        hue_diff = abs((oklch(t.fill)[2] - oklch(hx(ref_hex))[2] + 180) % 360 - 180)
+        assert hue_diff < 5 or oklch(hx(ref_hex))[1] < 0.03, f"{c}: fill drifted off-hue"
+        # Earned reward always contrasts noticeably in hue against the active need bar.
+        rew_diff = abs((oklch(t.reward)[2] - oklch(t.fill)[2] + 180) % 360 - 180)
+        assert rew_diff >= 28 or oklch(t.fill)[1] < 0.05, f"{c}: reward lacks hue separation from fill"
 
 
-def test_tertiary_turns_the_hue_60_degrees():
-    for c in ("#ff9fb2", "#7bd389", "#9ad1f5"):
-        hue = oklch(hx(c))[2]
-        assert abs((oklch(Tones.of(c).tertiary)[2] - hue - 60 + 180) % 360 - 180) < 4, c
+def test_crimson_stays_rich_and_silver_livery_promotes_accent():
+    crimson = Tones.of(("#ef233c", "#ffd166"))
+    assert oklch(crimson.fill)[1] >= 0.20  # stays vivid crimson, never bleached to pastel salmon
+    silver = Tones.of(("#dce3ee", "#00d2be"))
+    assert oklch(silver.skin)[1] < 0.03  # body stays crisp neutral silver
+    assert abs((oklch(silver.fill)[2] - oklch(hx("#00d2be"))[2] + 180) % 360 - 180) < 3
 
 
 def test_preview_renders_rim_composited_sheet_and_cheer_gifs(tmp_path):
@@ -91,6 +100,7 @@ def test_preview_renders_rim_composited_sheet_and_cheer_gifs(tmp_path):
     names = {p.name for p in paths}
     assert {
         "sheet.png",
+        "palettes.png",
         "apex_vector.gif",
         "apex_pixel.gif",
         "apex_cheers_vector.gif",

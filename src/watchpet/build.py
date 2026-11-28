@@ -10,6 +10,7 @@ from . import android, face, rim
 from .config import ROOT, Config, load
 from .pets import discover, rotation_order
 from .render import STYLES, Placement, Rendered, ambient, catalogue, pool, render_pet
+from .tones import Colorway, skin_hex
 from .wff import C, W, to_xml
 
 BUILD = ROOT / "build"
@@ -41,12 +42,12 @@ def _strings_xml(strings: dict[str, str]) -> str:
     return f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n{body}</resources>\n'
 
 
-def _preview(renders, pet: str, style: str, palette: list[str]) -> Image.Image:
+def _preview(renders, pet: str, style: str, palette: list[Colorway]) -> Image.Image:
     """Editor preview: the default pet on black with the clock."""
     clips, _ = renders[pet, style]
     r = next(c for c in clips if c.clip.name == "idle2")
     im = Image.new("RGBA", (W, W), (0, 0, 0, 255))
-    im.alpha_composite(r.composite(0, palette[0]))
+    im.alpha_composite(r.composite(0, skin_hex(palette[0])))
     clock = ImageFont.truetype(str(rim.FONTS / "fredoka.ttf"), rim.CLOCK)
     ImageDraw.Draw(im).text((C, 395), "10:08", font=clock, fill="white", anchor="mm")
     return im.convert("RGB")
@@ -70,7 +71,7 @@ def build(*, defaults: dict[str, str] | None = None) -> Path:
             prefix = f"{name}_{style}"
             by_name = {r.clip.name: r for r in clips}
             react = by_name.pop("react")
-            reacts = [react.flattened(t) for t in mod.PALETTE]
+            reacts = [react.flattened(skin_hex(t)) for t in mod.PALETTE]
             for r in by_name.values():
                 for layer in ("body", "detail"):
                     (res / "raw" / f"{prefix}_{r.clip.name}_{layer}.webp").write_bytes(getattr(r, layer).webp())

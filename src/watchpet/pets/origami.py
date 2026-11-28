@@ -7,16 +7,14 @@ from ..parts import GOLD, WHITE, blush, body_lum, eyes, glints, heart, mouth, sh
 
 NAME = "origami"
 PALETTE = [
-    "#8fd6e1",
-    "#ff9fb2",
-    "#f6e27f",
-    "#c3b1f0",
-    "#97e2c4",
-    "#ffc49b",
-    "#9ad1f5",
-    "#a8e6a1",
-    "#f2a7e0",
-    "#b5c7ff",
+    ("#ef233c", "#ffd166"),  # Torii vermilion shu-iro + gold leaf
+    ("#f1f5f9", "#ef233c"),  # Ceremonial white washi + sun crimson
+    ("#38bdf8", "#fde68a"),  # Asagi indigo-sky + gold speckle
+    ("#ff6b9d", "#fbcfe8"),  # Yoshino sakura washi
+    ("#10b981", "#a7f3d0"),  # Bamboo take-iro jade
+    ("#f5b700", "#ef4444"),  # Kinpaku gold leaf + lacquer red
+    ("#9b6bff", "#e9d5ff"),  # Edo wisteria fuji-iro
+    ("#ff8533", "#fde047"),  # Autumn momiji persimmon
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56

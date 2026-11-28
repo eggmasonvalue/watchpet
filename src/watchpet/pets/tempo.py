@@ -7,16 +7,14 @@ from ..parts import GOLD, WHITE, blush, body_lum, eyes, mouth, note, ring_poly, 
 
 NAME = "tempo"
 PALETTE = [
-    "#e5a973",
-    "#ff7b7b",
-    "#8fd6e1",
-    "#f6dc7a",
-    "#97e2c4",
-    "#c3b1f0",
-    "#ffb38a",
-    "#9ad1f5",
-    "#a8e6a1",
-    "#ff9fb2",
+    ("#d97736", "#ffd166"),  # Satin mahogany + polished brass
+    ("#ef233c", "#ffd166"),  # Concert lacquer crimson + gold
+    ("#10b981", "#fde68a"),  # Conservatory emerald + brass
+    ("#3b82f6", "#bae6fd"),  # Blue Note jazz cobalt
+    ("#e2e8f0", "#f59e0b"),  # Bauhaus ivory lacquer + brass weight
+    ("#eab308", "#fed7aa"),  # Honey maple wood
+    ("#8b5cf6", "#f5d0fe"),  # Nocturne plum lacquer
+    ("#ff6b4a", "#fde047"),  # Sunburst studio vermilion
 ]
 
 CX, G = ANCHOR[0], ANCHOR[1] + 56
