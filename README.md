@@ -6,8 +6,20 @@ judged against your own goal and the time of day.
 
 | Pet | Behind pace | On pace | Way ahead | Goal milestones |
 |---|---|---|---|---|
-| **Mochi** (blob) | slumped, droopy eyes, dim | round, calm | bouncy, sparkly | jumps with confetti |
-| **Ember** (campfire spirit) | small, dim flame | steady flame | big, bright, sparks | escalating fireworks |
+| **Mochi** (blob) | slumped, droopy, dim | round, calm | bouncy, sparkly | jumps with confetti & crown |
+| **Ember** (campfire) | small, dim flame | steady flame | big, bright, sparks | escalating fireworks & crown |
+| **Apex** (F1 car) | cold Hards, high | Mediums, rake | low Softs, sparks | flag → burnout → spray → night GP |
+| **Beacon** (lighthouse) | short beam, calm | steady sweep | wide prism, chop | sweep → regatta → aurora → compass |
+| **Bonsai** (tree) | drooping boughs | full canopy | lush pads, bloom | sakura → butterflies → moon → vortex |
+| **Drip** (lava lamp) | cooled wax base | rising blob | convection orbs | figure-8 → uncorked → orbit → wheel |
+| **Lean** (MotoGP bike) | nearly upright | cornering lean | 54°+ elbow sparks | wheelie → burnout → flares → laurels |
+| **Moka** (espresso pot) | tiny pilot flame | steady burner | chugging, steam | rings → cup pour → hearts → geysers |
+| **Orbit** (planet) | sleepy tilt | steady moon | bright rings | comet → cross-orbit → nebula → eclipse |
+| **Origami** (crane) | low hover, droop | poised glide | high hover, flaps | wind → wingmates → flock → mandala |
+| **Redline** (tach) | low idle RPM | mid sweep | redline, LEDs | pops → twin turbos → warp → V10 flame |
+| **Spin** (turntable) | outer groove | steady 33 RPM | inner groove, beat | waves → 7-band EQ → lasers → disco |
+| **Swish** (basketball) | flat slow bounce | court dribble | crossover handle | swish → buzzer → on fire → shatter |
+| **Tempo** (metronome) | high weight, slow | mid swing | low weight, fast | bell → staff → wave rings → organ |
 
 - **Your goals are the pet's needs.** Each goal runs across the top of the face as one lane:
   icon, today's number, a bar and the goal. When you're behind, the stretch you owe is lit; when
@@ -19,13 +31,14 @@ judged against your own goal and the time of day.
 - **Tap the pet** for a reaction.
 - **Easy on the battery.** When the screen wakes, the pet animates for a few seconds, then holds
   still. Celebrations keep going while they last.
-- **A new colour every day**, picked from each pet's palette. Everything around the pet is drawn
-  in tones of it.
+- **A new pet and colour every waking day** (`05:00`), or pin any pet in Customize. Everything
+  around the pet is drawn in tones of today's colour.
 - **The pet gets the room.** The clock is small, at the bottom; six complications hug the rim as
   an icon and a value each. Defaults: sunrise/sunset, heart rate, date, battery, steps and
   notifications.
-- **Settings on the watch:** pet (Mochi or Ember), style (vector or pixel; pixel turns the bars
-  into cells and the type into a pixel font), and the six complications.
+- **Settings on the watch:** pet (`Daily` rotation by default, or any of the 14 pets), style
+  (vector or pixel; pixel turns the bars into cells and the type into a pixel font), and the six
+  complications.
 
 The default metric is Fitbit calories. Built with the declarative
 [Watch Face Format](https://developer.android.com/training/wearables/wff) (WFF 4, Wear OS 6+);
@@ -64,7 +77,7 @@ To change settings on the watch, long-press the face and choose **Customize**.
 |---|---|
 | `uv run watchpet build` | Builds `build/watchpet.apk` |
 | `uv run watchpet install` | Builds, installs and activates the face |
-| `uv run watchpet preview` | Writes a contact sheet and GIFs of every clip to `build/preview/` |
+| `uv run watchpet preview [--pet NAME]` | Writes rim-composited sheet, clip GIFs and cheer GIFs to `build/preview/` |
 | `uv run watchpet shot [name] [--tap X,Y]` | Saves a screenshot of the watch to `build/shots/` |
 | `uv run watchpet simulate 18.5 -m calories=1500/2746 --hr 80` | Prints which clip plays at that moment |
 

@@ -9,17 +9,17 @@ Where things live and how data flows. Code is the source of truth for behaviour.
 | `config/watchpet.toml` | Build-time tuning: waking window, layout, mood thresholds, metrics |
 | `src/watchpet/config.py` | Typed loader for the config |
 | `src/watchpet/canvas.py` | `Canvas` (design-space drawing replayed per resolution/layer), `State`, `Body` |
-| `src/watchpet/parts.py` | Shared features: eyes, mouth, blush, zzz, confetti, aura, crown, hearts |
-| `src/watchpet/pets/` | One module per pet (`NAME`, `PALETTE`, `draw`); auto-discovered |
+| `src/watchpet/parts.py` | Shared features, geometry helpers and celebration props |
+| `src/watchpet/pets/` | One module per pet (`NAME`, `PALETTE`, `draw`), auto-discovered; `ROTATION` order |
 | `src/watchpet/render.py` | Clip catalogue; renders clips into cropped body/detail `Strip`s and ambient |
 | `src/watchpet/mood.py` | Config → WFF expressions (energy, branches); Python mirror `evaluate`/`select` |
 | `src/watchpet/tones.py` | Today's palette colour and the OKLCH tones derived from it, published once as references |
 | `src/watchpet/rim.py` | Around the pet: need lanes, utility slots, clock, pixel sprites; both styles |
 | `src/watchpet/wff.py` | Small XML builders |
-| `src/watchpet/face.py` | Assembles `watchface.xml`: data slots, energy node, pet tree, utility slots |
+| `src/watchpet/face.py` | Assembles `watchface.xml`: data slots, energy/day nodes, daily & pinned pet trees, utilities |
 | `src/watchpet/build.py` | Pipeline: render → resources → XML → validate → APK |
 | `src/watchpet/android.py` | Toolchain (aapt2, zipalign, apksigner, validator) and adb helpers |
-| `src/watchpet/preview.py` | Contact sheet + GIFs for visual review |
+| `src/watchpet/preview.py` | Rim-composited contact sheet, clip GIFs and 4-up cheer loops |
 | `src/watchpet/cli.py` | `watchpet` command |
 | `face/` | Static Android bits: manifest, `watch_face_info.xml`, bundled fonts, their licences |
 | `tools/fonts.py` | Prepares `face/res/font/` from upstream fonts (run by hand; output committed) |
@@ -60,10 +60,13 @@ flowchart TD
   native --> lane
   tap((tap)) --> react["react_i (pre-tinted, today's colour)"]
   providers[user's providers] --> util["utility slots: icon + value"]
-  day["[DAY_OF_YEAR]"] --> tones["tone nodes → [REFERENCE.pet_tone]"]
+  cal["[YEAR], [DAY_OF_YEAR], [HOUR_0_23], [MINUTE]"] --> daynode["day node → [REFERENCE.day]"]
+  daynode --> tones["tone nodes → [REFERENCE.pet_tone], [REFERENCE.daily_tone]"]
+  daynode -->|pet = daily| petpick{Condition, today's pet}
+  petpick --> cond & react
   tones --> clip & lane & util
 ```
 
-Scene order (back to front): data slots, energy node, tone nodes, pet (`ListConfiguration` pet → style →
-pet clip `Condition`, tap reaction, need lanes, clock), utility slots (each switches on pet and
-style inside its `Complication`).
+Scene order (back to front): data slots, energy node, day node, tone nodes, pet (`ListConfiguration`
+pet (`daily` or pinned) → style → pet clip `Condition`, tap reaction, need lanes, clock), utility
+slots (each switches on pet and style inside its `Complication`).

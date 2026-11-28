@@ -15,7 +15,8 @@ def main(argv: list[str] | None = None) -> None:
     for name, desc in (("build", "build the APK"), ("install", "build, install and activate on the watch")):
         p = sub.add_parser(name, help=desc)
         p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="initial pet|style")
-    sub.add_parser("preview", help="contact sheet + GIFs of every clip in build/preview")
+    p = sub.add_parser("preview", help="contact sheet + GIFs of every clip in build/preview")
+    p.add_argument("--pet", action="append", default=[], help="render only this pet (repeatable)")
     p = sub.add_parser("shot", help="screenshot the watch into build/shots")
     p.add_argument("name", nargs="?", default=None)
     p.add_argument("--tap", metavar="X,Y", help="tap here first and capture the reaction")
@@ -40,7 +41,7 @@ def main(argv: list[str] | None = None) -> None:
         from .build import BUILD, render_all
         from .preview import write
 
-        for path in write(render_all(load()), BUILD / "preview"):
+        for path in write(render_all(load(), only=set(args.pet) or None), BUILD / "preview"):
             print(path)
     elif args.cmd == "shot":
         from .build import BUILD

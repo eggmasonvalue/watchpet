@@ -1,7 +1,7 @@
 # Watch Pet tuning. Applied at build time (`watchpet build`); the watch has no numeric settings.
 
 [face]  # initial settings; change them on the watch in the face editor
-pet = "mochi"
+pet = "daily"
 style = "vector"
 
 [day]

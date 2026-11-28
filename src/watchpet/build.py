@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import android, face, rim
 from .config import ROOT, Config, load
-from .pets import discover
+from .pets import discover, rotation_order
 from .render import STYLES, Placement, Rendered, ambient, catalogue, pool, render_pet
 from .wff import C, W, to_xml
 
@@ -17,13 +17,18 @@ FACE = ROOT / "face"
 PACKAGE = "io.github.eggmasonvalue.watchpet"
 
 
-def render_all(cfg: Config) -> dict[tuple[str, str], tuple[list[Rendered], tuple[Image.Image, tuple]]]:
+def render_all(
+    cfg: Config, only: set[str] | None = None
+) -> dict[tuple[str, str], tuple[list[Rendered], tuple[Image.Image, tuple]]]:
     """(pet, style) -> (clips, (ambient image, ambient box)). Rendered in parallel."""
     place = Placement(cfg.pet_scale, cfg.pet_y)
     clips = catalogue(len(cfg.milestones))
+    names = [pet for pet in discover() if not only or pet in only]
+    if only and (unknown := only - set(discover())):
+        raise SystemExit(f"unknown pet(s): {', '.join(sorted(unknown))}")
     out = {}
     with pool() as p:
-        for pet in discover():
+        for pet in names:
             for style in STYLES:
                 out[pet, style] = (render_pet(pet, style, clips, place, p), ambient(pet, style, place))
     return out
@@ -77,7 +82,8 @@ def build(*, defaults: dict[str, str] | None = None) -> Path:
 
     for name, im in rim.assets(cfg).items():
         im.save(res / "drawable" / f"{name}.png", optimize=True)
-    first = next(b for b in builds if b.name == cfg.default_pet)
+    preview_pet = rotation_order(pets)[0] if cfg.default_pet == face.DAILY else cfg.default_pet
+    first = next(b for b in builds if b.name == preview_pet)
     _preview(renders, first.name, cfg.default_style, first.palette).save(res / "drawable" / "preview.png")
     (res / "values" / "strings.xml").write_text(_strings_xml(face.strings(cfg, builds)), encoding="utf-8")
     xml = res / "raw" / "watchface.xml"

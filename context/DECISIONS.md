@@ -193,3 +193,30 @@ Tradeoff:
   - dropping the pixel text outlines saved about 5%.
 
 Status: active
+
+## 2026-11-28 — Daily pet rotation rolls over at wake hour with a coprime palette stride
+
+Context: With 14 pets, most of the roster would stay hidden behind Wear OS's face editor unless pets
+rotate automatically, while users still want to pin a favourite on race weekends or by mood.
+
+Decision:
+
+- Add `daily` as the first and default option in `<ListConfiguration id="pet">`, alongside the 14
+  pinned pet options.
+- Publish one 1-based cyclic waking-day node (`[REFERENCE.day]`) from `[YEAR]`, `[DAY_OF_YEAR]` and
+  `mood.MINUTES < cfg.wake * 60`, so both pet and colour stay with the sleeping pet past midnight
+  and advance at `cfg.wake` (`05:00`).
+- Step palette index by `(day + stride * floor(day / n_pets)) % n_colors` where
+  `gcd(n_pets + stride, n_colors) == 1` and `(1 + stride) % n_colors != 0`, so rotated pets visit
+  every palette entry (avoiding `gcd(14, 10) = 2` locking out half the colours) and pinned pets
+  still change colour every day.
+- Share one `daily_<tone>` rim (`needs`, `clock`, `utility`) across a 14-way `<Condition>` on the
+  existing WebP resources (`+30 KB` APK; measured `79.6 MB` active PSS on Pixel Watch 3).
+
+Tradeoff:
+
+- `watchface.xml` grows by about 1.1 MB for the `daily` condition branches and 140-slot tone table.
+- Rotation order is a deterministic curated ring (`pets.ROTATION`), not random, because WFF has no
+  persistent state.
+
+Status: active
