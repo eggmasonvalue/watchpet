@@ -53,3 +53,22 @@ def test_unknown_source_is_rejected():
     cfg = replace(CFG, metrics=(Metric("x", "fitbit:nope"),))
     with pytest.raises(ValueError, match="unknown source"):
         mood.energy(cfg)
+
+
+def test_day_counter_rolls_over_at_wake_hour_even_across_new_year():
+    expr = mood.day_counter(CFG, 140)
+    # Ordinary night: Day 100 at 23:30 == Day 101 at 00:30 and 04:59, then steps +1 at 05:00
+    late = mood.evaluate(expr, mood.clock(23.5) | {"YEAR": 2026, "DAY_OF_YEAR": 100})
+    after_mid = mood.evaluate(expr, mood.clock(0.5) | {"YEAR": 2026, "DAY_OF_YEAR": 101})
+    pre_wake = mood.evaluate(expr, mood.clock(4.98) | {"YEAR": 2026, "DAY_OF_YEAR": 101})
+    woke = mood.evaluate(expr, mood.clock(5.0) | {"YEAR": 2026, "DAY_OF_YEAR": 101})
+    assert late == after_mid == pre_wake
+    assert woke == (late % 140) + 1
+
+    # Non-leap New Year's Eve (2026-12-31 23:30 == 2027-01-01 00:30) and leap New Year's Eve (2028->2029)
+    for yr, doy_last in ((2026, 365), (2028, 366)):
+        nye = mood.evaluate(expr, mood.clock(23.5) | {"YEAR": yr, "DAY_OF_YEAR": doy_last})
+        nyd_night = mood.evaluate(expr, mood.clock(0.5) | {"YEAR": yr + 1, "DAY_OF_YEAR": 1})
+        nyd_wake = mood.evaluate(expr, mood.clock(5.0) | {"YEAR": yr + 1, "DAY_OF_YEAR": 1})
+        assert nye == nyd_night
+        assert nyd_wake == (nye % 140) + 1

@@ -28,8 +28,16 @@ FITBIT = {
 }
 NATIVE = {"native:steps": ("[STEP_COUNT]", "[STEP_GOAL]")}
 ENERGY = "[REFERENCE.energy]"
+DAY = "([REFERENCE.day] - 1)"
 MINUTES = "([HOUR_0_23] * 60 + [MINUTE])"  # minute of the day; a per-second source re-evaluates every second
 _K = 0.001  # keeps energy finite (= 2, neutral) when no metric has data
+
+
+def day_counter(cfg: Config, cycle: int) -> str:
+    """1-based cyclic waking-day index (1..cycle); rolls over at ``cfg.wake``, never at midnight."""
+    y = "([YEAR] - 1969)"
+    serial = f"({y} * 365 + floor({y} / 4) + [DAY_OF_YEAR] - ({MINUTES} < {cfg.wake * 60:g}))"
+    return f"(1 + ({serial} % {cycle}))"
 
 
 def value_goal(m: Metric) -> tuple[str, str]:
@@ -101,6 +109,7 @@ _FUNCS = {
     "sin": math.sin,
     "cos": math.cos,
     "rad": math.radians,
+    "colorRgb": lambda r, g, b: (round(r), round(g), round(b)),
     "numberFormat": lambda fmt, v: f"{round(v):,}",  # only "#,##0" is generated
     "textLength": len,
     "subText": lambda s, a, b: s[a:b],
@@ -130,7 +139,13 @@ class Day:
     metrics: dict[str, tuple[float, float]] | None = None
 
     def env(self, cfg: Config) -> dict[str, float]:
-        env = clock(self.hour) | {"HEART_RATE": self.hr, "STEP_COUNT": 0, "STEP_GOAL": 0}
+        env = clock(self.hour) | {
+            "YEAR": 2026,
+            "DAY_OF_YEAR": 1,
+            "HEART_RATE": self.hr,
+            "STEP_COUNT": 0,
+            "STEP_GOAL": 0,
+        }
         for m in cfg.metrics:
             v, g = (self.metrics or {}).get(m.name, (-1, -1))
             vk, gk = (s.strip("[]") for s in value_goal(m))
