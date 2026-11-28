@@ -136,3 +136,16 @@ def test_daily_rotation_visits_every_pet_and_palette_pair_and_syncs_tones():
         pet = order[slot % len(order)]
         env = {"REFERENCE.day": slot + 1}
         assert mood.evaluate(ref_exprs["daily_fill"], env) == mood.evaluate(ref_exprs[f"{pet}_fill"], env)
+
+
+def test_picker_preview_and_build_cache_key_track_inputs():
+    from watchpet.build import _cache_key, _picker_preview
+    from watchpet.render import Placement
+
+    mochi = discover()["mochi"]
+    im = _picker_preview(CFG, "mochi", "vector", mochi.PALETTE[0])
+    assert im.size == (456, 456) and im.mode == "RGB"
+    k1 = _cache_key(str(mochi.__file__), "vector", Placement(1.6, 230), 4, list(mochi.PALETTE))
+    k2 = _cache_key(str(mochi.__file__), "pixel", Placement(1.6, 230), 4, list(mochi.PALETTE))
+    k3 = _cache_key(str(mochi.__file__), "vector", Placement(1.5, 230), 4, list(mochi.PALETTE))
+    assert len({k1, k2, k3}) == 3

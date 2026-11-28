@@ -34,8 +34,8 @@
 
 ## Watch face
 
-- Generate WFF expressions only in `mood.py` (mood) and `rim.py` (layout), using functions
-  `mood.evaluate` understands.
+- Generate WFF expressions only in `mood.py` (mood), `tones.py` (colour) and `rim.py` (layout),
+  using functions `mood.evaluate` understands.
 - Register new Fitbit providers in `mood.FITBIT`.
 - Keep complication slots to 8 or fewer in total.
 - Keep a utility slot's bounds tight to its labels in both styles.

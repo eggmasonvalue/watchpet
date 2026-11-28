@@ -148,9 +148,11 @@ def render_pet(pet_name: str, style: str, clips: list[Clip], place: Placement, p
     loops = [c for c in clips if c.loop]
     shots = [c for c in clips if not c.loop]
     run = pool.map if pool else map
-    done = list(run(_render, *zip(*[(pet_name, style, c, place) for c in loops], strict=True)))
-    cover = union(r.body.edges() for r in done if r.clip.state.kind != "celebrate")
-    done += list(run(_render, *zip(*[(pet_name, style, c, place, cover) for c in shots], strict=True)))
+    done = list(run(_render, *zip(*[(pet_name, style, c, place) for c in loops], strict=True))) if loops else []
+    if shots:
+        non_cheers = [r.body.edges() for r in done if r.clip.state.kind != "celebrate"]
+        cover = union(non_cheers) if non_cheers else None
+        done += list(run(_render, *zip(*[(pet_name, style, c, place, cover) for c in shots], strict=True)))
     return done
 
 

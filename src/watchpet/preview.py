@@ -291,6 +291,14 @@ def _rim_overlay(style: str, tint: Colorway, clip_name: str) -> Image.Image:
     )
 
 
+def face_image(r: Rendered, i: int, style: str, tint: Colorway) -> Image.Image:
+    """Full 456x456 watch face on pure black (used for the APK's Wear OS picker preview)."""
+    im = Image.new("RGBA", (DESIGN, DESIGN), (0, 0, 0, 255))
+    im.alpha_composite(r.composite(i, skin_hex(tint)))
+    im.alpha_composite(_rim_overlay(style, tint, r.clip.name))
+    return im.convert("RGB")
+
+
 def _round_watch(pet_rgba: Image.Image, style: str, tint: Colorway, clip_name: str) -> Image.Image:
     im = Image.new("RGBA", (DESIGN, DESIGN), (0, 0, 0, 255))
     im.alpha_composite(pet_rgba)
