@@ -4,22 +4,26 @@ A Wear OS watch face with a small pet that reflects **today's** activity. It isn
 tracker: there are no streaks and nothing carries over. The pet only knows how today is going,
 judged against your own goal and the time of day.
 
-| Pet | Behind pace | On pace | Way ahead | Goal milestones |
-|---|---|---|---|---|
-| **Mochi** (blob) | slumped, droopy, dim | round, calm | bouncy, sparkly | jumps with confetti & crown |
-| **Ember** (campfire) | small, dim flame | steady flame | big, bright, sparks | escalating fireworks & crown |
-| **Apex** (F1 car) | cold Hards, high | Mediums, rake | low Softs, sparks | flag → burnout → spray → night GP |
-| **Beacon** (lighthouse) | short beam, calm | steady sweep | wide prism, chop | sweep → regatta → aurora → compass |
-| **Bonsai** (tree) | drooping boughs | full canopy | lush pads, bloom | sakura → butterflies → moon → vortex |
-| **Drip** (lava lamp) | cooled wax base | rising blob | convection orbs | figure-8 → uncorked → orbit → wheel |
-| **Lean** (MotoGP bike) | nearly upright | cornering lean | 54°+ elbow sparks | wheelie → burnout → flares → laurels |
-| **Moka** (espresso pot) | tiny pilot flame | steady burner | chugging, steam | rings → cup pour → hearts → geysers |
-| **Orbit** (planet) | sleepy tilt | steady moon | bright rings | comet → cross-orbit → nebula → eclipse |
-| **Origami** (crane) | low hover, droop | poised glide | high hover, flaps | wind → wingmates → flock → mandala |
-| **Redline** (tach) | low idle RPM | mid sweep | redline, LEDs | pops → twin turbos → warp → V10 flame |
-| **Spin** (turntable) | outer groove | steady 33 RPM | inner groove, beat | waves → 7-band EQ → lasers → disco |
-| **Swish** (basketball) | flat slow bounce | court dribble | crossover handle | swish → buzzer → on fire → shatter |
-| **Tempo** (metronome) | high weight, slow | mid swing | low weight, fast | bell → staff → wave rings → organ |
+<p align="center">
+  <a href="src/watchpet/pets/mochi.py"><img src="docs/media/mochi.gif" width="120" alt="Mochi — blob" /></a>
+  <a href="src/watchpet/pets/apex.py"><img src="docs/media/apex.gif" width="120" alt="Apex — F1 car" /></a>
+  <a href="src/watchpet/pets/moka.py"><img src="docs/media/moka.gif" width="120" alt="Moka — espresso pot" /></a>
+  <a href="src/watchpet/pets/orbit.py"><img src="docs/media/orbit.gif" width="120" alt="Orbit — planet" /></a>
+  <a href="src/watchpet/pets/swish.py"><img src="docs/media/swish.gif" width="120" alt="Swish — basketball" /></a>
+  <a href="src/watchpet/pets/bonsai.py"><img src="docs/media/bonsai.gif" width="120" alt="Bonsai — tree" /></a>
+  <a href="src/watchpet/pets/spin.py"><img src="docs/media/spin.gif" width="120" alt="Spin — turntable" /></a>
+  <a href="src/watchpet/pets/lean.py"><img src="docs/media/lean.gif" width="120" alt="Lean — MotoGP bike" /></a>
+  <a href="src/watchpet/pets/drip.py"><img src="docs/media/drip.gif" width="120" alt="Drip — lava lamp" /></a>
+  <a href="src/watchpet/pets/origami.py"><img src="docs/media/origami.gif" width="120" alt="Origami — crane" /></a>
+  <a href="src/watchpet/pets/redline.py"><img src="docs/media/redline.gif" width="120" alt="Redline — tach" /></a>
+  <a href="src/watchpet/pets/beacon.py"><img src="docs/media/beacon.gif" width="120" alt="Beacon — lighthouse" /></a>
+  <a href="src/watchpet/pets/ember.py"><img src="docs/media/ember.gif" width="120" alt="Ember — campfire" /></a>
+  <a href="src/watchpet/pets/tempo.py"><img src="docs/media/tempo.gif" width="120" alt="Tempo — metronome" /></a>
+</p>
+
+<p align="center">
+  <em>14 pets on daily rotation — each loops from an energetic idle into its 200% milestone celebration.</em>
+</p>
 
 - **Your goals are the pet's needs.** Each goal runs across the top of the face as one lane:
   icon, today's number, a bar and the goal. When you're behind, the stretch you owe is lit; when
@@ -39,6 +43,13 @@ judged against your own goal and the time of day.
 - **Settings on the watch:** pet (`Daily` rotation by default, or any of the 14 pets), style
   (vector or pixel; pixel turns the bars into cells and the type into a pixel font), and the six
   complications.
+
+<p align="center">
+  <img src="docs/media/mochi.gif" width="148" alt="Mochi in vector style" />
+  <img src="docs/media/mochi_pixel.gif" width="148" alt="Mochi in pixel style" />
+</p>
+
+<p align="center"><em>Vector and pixel styles — switchable right on the watch.</em></p>
 
 The default metric is Fitbit calories. Built with the declarative
 [Watch Face Format](https://developer.android.com/training/wearables/wff) (WFF 4, Wear OS 6+);

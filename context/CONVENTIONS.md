@@ -11,6 +11,7 @@
 - Verify on the watch: `uv run watchpet install`, then `uv run watchpet shot`.
 - Test other settings with `install --set key=value`; it reinstalls from scratch.
 - Regenerate bundled fonts: `uv run --with fonttools python tools/fonts.py`.
+- Regenerate README GIFs: `uv run python tools/readme_gifs.py`.
 - Measure battery: `uv run python tools/glance.py` on the old and the new build.
 - Set `MSYS_NO_PATHCONV=1` before adb commands that use `/sdcard/...` paths in Git Bash.
 

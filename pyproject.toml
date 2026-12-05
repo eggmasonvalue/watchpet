@@ -32,3 +32,4 @@ plugins.md013.line_length = 120
 plugins.md013.code_blocks = false
 plugins.md013.tables = false
 plugins.md013.heading_line_length = 120
+plugins.md033.allowed_elements = "p,a,img,em"
