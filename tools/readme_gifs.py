@@ -41,7 +41,7 @@ SHOWCASE_PALETTE: dict[str, int] = {
     "tempo": 2,  # emerald + brass
 }
 
-CLIPS = ("idle3", "cheer4")
+CLIPS = ("asleep", "idle0", "idle3", "exercise", "cheer4")
 FACE_PX = 192
 BEZEL = 3
 CANVAS_W = 200

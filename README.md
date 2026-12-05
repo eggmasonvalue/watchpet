@@ -22,7 +22,7 @@ judged against your own goal and the time of day.
 </p>
 
 <p align="center">
-  <em>14 pets on daily rotation — each loops from an energetic idle into its 200% milestone celebration.</em>
+  <em>14 pets on daily rotation — each loops through asleep, behind pace, ahead, exercising, and its 200% celebration.</em>
 </p>
 
 - **Your goals are the pet's needs.** Each goal runs across the top of the face as one lane:
